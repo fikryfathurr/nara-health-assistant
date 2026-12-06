@@ -1,0 +1,3490 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>NARA – Asisten Kesehatan Kognitif</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
+<style>
+:root{
+  --bg:#f4f8fd;
+  --card:#ffffff;
+  --tx:#0e2a47;
+  --mu:#5b7391;
+  --ln:#dce7f5;
+  --b:#1573e6;
+  --bd:#0b57b8;
+  --bl:#e6f0fd;
+  --ok:#12a594;
+  --okl:#e0f6f3;
+  --wn:#e8890c;
+  --wnl:#fff1de;
+  --rd:#d93a4a;
+  --rdl:#fde8ea;
+  font-family:'Plus Jakarta Sans',system-ui,sans-serif;
+}
+html.dark{
+  --bg:#0a1626;
+  --card:#10233b;
+  --tx:#e8f1fc;
+  --mu:#93aac6;
+  --ln:#1f3856;
+  --b:#4a9dff;
+  --bd:#7db8ff;
+  --bl:#15304f;
+  --okl:#0f3a38;
+  --wnl:#3d2c10;
+  --rdl:#431c22;
+}
+*{box-sizing:border-box;margin:0}
+html{scroll-padding-top:env(safe-area-inset-top,0)}
+body{
+  background:var(--bg);
+  color:var(--tx);
+  font-size:14px;
+  line-height:1.5;
+  padding-top:env(safe-area-inset-top,0);
+  padding-bottom:env(safe-area-inset-bottom,0);
+  overflow-x:hidden;
+  transition:background .25s ease, color .25s ease;
+}
+.app{max-width:480px;margin:0 auto;min-height:100vh;position:relative}
+.view{display:none;padding:12px 18px 135px}.view.on{display:block}
+h1{font-size:25px;line-height:1.22;font-weight:800;letter-spacing:-.02em}
+h2{font-size:16.5px;font-weight:700}
+h3{font-size:14px;font-weight:700}
+p.mu,.mu{color:var(--mu);font-size:13px}
+.card{
+  background:var(--card);
+  border:1px solid var(--ln);
+  border-radius:18px;
+  padding:16px;
+  box-shadow:0 6px 20px -12px rgba(21,115,230,.32);
+  transition:border-color .2s, box-shadow .2s, background .25s;
+}
+.card.active-sec{border-color:var(--b);box-shadow:0 8px 24px -10px rgba(21,115,230,.5)}
+.setting-card{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;
+  color:var(--tx);font:inherit;text-align:left;cursor:pointer;
+}
+.setting-card strong{display:block;font-size:14px}
+.setting-card small{display:block;margin-top:4px;color:var(--mu);font-size:12px}
+.stack>*+*{margin-top:14px}
+.btn{
+  display:flex;width:100%;min-height:48px;align-items:center;justify-content:center;gap:8px;
+  background:var(--b);color:#fff;border:0;border-radius:14px;
+  font:700 14.5px inherit;font-family:inherit;cursor:pointer;
+  box-shadow:0 8px 18px -8px var(--b);transition:transform .15s, opacity .15s;
+}
+.btn:active{transform:scale(.97)}
+.btn.ghost{background:transparent;color:var(--rd);border:1.5px solid var(--rd);box-shadow:none}
+.btn.danger{background:var(--rd);color:#fff;box-shadow:none}
+.btn.sec{background:var(--bl);color:var(--bd);box-shadow:none}
+.password-field{display:flex;align-items:center;gap:8px}
+.password-field input{flex:1;min-width:0}
+.password-toggle{
+  min-height:44px;padding:0 12px;border:1px solid var(--ln);border-radius:12px;
+  background:var(--card);color:var(--b);font-size:12px;font-weight:600;font-family:inherit;cursor:pointer;
+}
+.danger-zone{border-color:var(--rd)}
+.confirm-dialog{
+  width:min(440px,calc(100vw - 32px));margin:auto;padding:22px;border:1px solid var(--ln);
+  border-radius:20px;background:var(--card);color:var(--tx);box-shadow:0 24px 80px rgba(0,0,0,.24);
+}
+.confirm-dialog::backdrop{background:rgba(6,18,34,.62);backdrop-filter:blur(3px)}
+.confirm-dialog form>*+*{margin-top:12px}
+.confirm-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.confirm-dialog .btn:disabled{opacity:.45;cursor:not-allowed;box-shadow:none}
+.link-btn{
+  background:none;border:0;color:var(--b);font:600 12.5px inherit;
+  cursor:pointer;padding:2px 0;text-decoration:underline;text-underline-offset:3px;
+}
+.pill{
+  display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:99px;
+  font-size:12px;font-weight:600;background:var(--bl);color:var(--bd);
+}
+.pill.ok{background:var(--okl);color:var(--ok)}
+.pill.wn{background:var(--wnl);color:var(--wn)}
+.pill.rd{background:var(--rdl);color:var(--rd)}
+label.f{display:block;font-size:12px;font-weight:600;margin:12px 0 6px}
+input[type=text],input[type=email],input[type=password],select,textarea{
+  width:100%;padding:12px 14px;border:1.5px solid var(--ln);border-radius:12px;
+  background:var(--card);color:var(--tx);font:inherit;
+}
+input:focus,select:focus,textarea:focus,button:focus-visible{
+  outline:3px solid color-mix(in srgb,var(--b) 35%,transparent);border-color:var(--b);
+}
+input[type=range]{width:100%;accent-color:var(--b);height:28px;cursor:pointer}
+
+/* Global Top Utility Bar */
+.global-top-bar{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:12px 18px 4px;
+}
+.top-controls{display:flex;align-items:center;gap:8px}
+.theme-toggle{
+  display:inline-flex;align-items:center;justify-content:center;
+  width:36px;height:36px;border-radius:99px;
+  background:var(--card);border:1px solid var(--ln);
+  color:var(--tx);cursor:pointer;
+  box-shadow:0 4px 12px -6px rgba(11,87,184,.28);
+  transition:transform .15s, border-color .2s;
+}
+.theme-toggle:active{transform:scale(.94)}
+.lang-toggle{
+  display:inline-flex;align-items:center;gap:4px;
+  padding:6px 11px;height:36px;border-radius:99px;
+  background:var(--card);border:1px solid var(--ln);
+  color:var(--tx);font:700 11.5px inherit;cursor:pointer;
+  box-shadow:0 4px 12px -6px rgba(11,87,184,.28);
+  transition:transform .15s, border-color .2s;
+}
+.lang-toggle:active{transform:scale(.94)}
+.lang-toggle span.act{color:var(--b)}
+.lang-toggle span.dim{color:var(--mu);font-weight:500}
+
+.hero{
+  background:linear-gradient(160deg,#1573e6,#0b57b8);
+  color:#fff;border-radius:24px;padding:22px 20px;position:relative;overflow:hidden;
+}
+.hero p{opacity:.92}
+.ecg{position:absolute;left:0;right:0;bottom:10px;opacity:.55}
+.logo{
+  display:grid;place-items:center;width:44px;height:44px;border-radius:14px;
+  background:#fff;color:var(--b);font-size:22px;font-weight:800;
+}
+.steps li{list-style:none;display:flex;gap:12px;align-items:flex-start}
+.steps li+li{margin-top:12px}
+.n{
+  flex:none;width:32px;height:32px;border-radius:50%;background:var(--bl);color:var(--bd);
+  display:grid;place-items:center;font-weight:700;
+}
+.tabs{display:grid;grid-template-columns:1fr 1fr;background:var(--bl);border-radius:14px;padding:4px;margin-bottom:6px}
+.tabs.three{grid-template-columns:1fr 1fr 1fr}
+.tabs button{
+  border:0;background:none;padding:9px 6px;border-radius:11px;
+  font:600 13px inherit;font-family:inherit;color:var(--mu);cursor:pointer;
+}
+.tabs button.on{background:var(--card);color:var(--b);box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.bar{height:8px;border-radius:9px;background:var(--bl);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:9px;background:var(--b);width:0;transition:width .45s ease}
+.opt{
+  display:flex;align-items:center;gap:12px;padding:13px 14px;border:1.5px solid var(--ln);
+  border-radius:14px;background:var(--card);cursor:pointer;width:100%;text-align:left;
+  font:500 14.5px inherit;font-family:inherit;color:var(--tx);transition:all .15s;
+}
+.opt.sel{border-color:var(--b);background:var(--bl);font-weight:700}
+.opt+.opt{margin-top:9px}
+.dot{width:20px;height:20px;border-radius:50%;border:2px solid var(--ln);flex:none}
+.sel .dot{border:6px solid var(--b)}
+.scale{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.scale button{
+  padding:12px 0;border-radius:12px;border:1.5px solid var(--ln);background:var(--card);
+  color:var(--tx);font:700 16px inherit;font-family:inherit;cursor:pointer;
+}
+.scale button.sel{background:var(--b);border-color:var(--b);color:#fff}
+.big{font-size:38px;font-weight:800;letter-spacing:-.03em;line-height:1}
+.score{position:relative;overflow:hidden;padding-left:20px;cursor:pointer}
+.score:before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--c)}
+.chart{
+  display:grid;grid-template-columns:repeat(7,1fr);gap:8px;height:150px;
+  align-items:end;border-bottom:1px solid var(--ln);padding-bottom:6px;
+}
+.chart div{display:flex;gap:3px;align-items:end;justify-content:center;height:100%}
+.chart i{width:9px;border-radius:5px 5px 0 0;display:block;height:0;transition:height .4s ease}
+.days{display:grid;grid-template-columns:repeat(7,1fr);text-align:center;font-size:10.5px;color:var(--mu);margin-top:6px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+
+/* Global Filter Bar di Dashboard */
+.filter-bar{
+  display:grid;grid-template-columns:1fr 1fr;gap:8px;
+  background:var(--card);border:1px solid var(--ln);
+  border-radius:16px;padding:12px;
+  box-shadow:0 6px 20px -12px rgba(21,115,230,.3);
+}
+.filter-bar label{
+  display:block;font-size:11px;font-weight:700;color:var(--mu);margin-bottom:4px;
+}
+.filter-bar select{
+  padding:9px 10px;font-size:12.5px;font-weight:600;border-radius:10px;
+}
+
+/* SHAP Factor Row */
+.shap-item{
+  padding:10px 12px;border-radius:12px;
+  background:var(--bg);border:1px solid var(--ln);
+}
+.shap-rank{
+  display:inline-flex;align-items:center;justify-content:center;
+  width:20px;height:20px;border-radius:6px;
+  background:var(--bl);color:var(--bd);font-size:11px;font-weight:800;flex:none;
+}
+.shap-rank.top1{background:var(--rdl);color:var(--rd)}
+.shap-rank.top2{background:var(--wnl);color:var(--wn)}
+
+/* Clickable Keyword Chips untuk Catatan Singkat */
+.kw-box{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.kw-chip-btn{
+  display:inline-flex;align-items:center;gap:4px;
+  padding:6px 11px;border-radius:99px;font-size:11.5px;font-weight:600;
+  background:var(--bl);color:var(--bd);
+  border:1.5px solid color-mix(in srgb,var(--b) 25%,transparent);
+  cursor:pointer;transition:all .15s ease;font-family:inherit;
+}
+.kw-chip-btn:active{transform:scale(.95)}
+.kw-chip-btn.active{
+  background:var(--b);color:#fff;border-color:var(--b);
+  box-shadow:0 4px 10px -4px var(--b);
+}
+.kw-chip-btn.pos.active{
+  background:var(--ok);border-color:var(--ok);color:#fff;
+}
+
+.diag-box{
+  margin-top:10px;padding:10px 12px;border-radius:12px;
+  background:var(--bg);border:1px dashed var(--ln);
+}
+
+/* Collapsible Catatan Etika Skrining & IRT Inspector (Panah Berputar) */
+.ethics-box{
+  background:var(--bl);border:1px solid color-mix(in srgb,var(--b) 25%,transparent);
+  border-radius:16px;padding:13px 14px;
+}
+.ethics-toggle-btn{
+  width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;
+  background:none;border:0;padding:0;color:var(--bd);font:700 13.5px inherit;
+  cursor:pointer;text-align:left;
+}
+.chev-icon{
+  display:inline-flex;align-items:center;justify-content:center;
+  width:24px;height:24px;border-radius:50%;
+  background:color-mix(in srgb,var(--b) 12%,transparent);
+  color:var(--b);transition:transform .25s ease;flex:none;
+}
+.ethics-toggle-btn[aria-expanded="true"] .chev-icon{
+  transform:rotate(180deg);
+}
+.ethics-content{margin-top:8px}
+.ethics-content[hidden]{display:none !important}
+.ethics-list{padding-left:16px;color:var(--mu);font-size:12.5px}
+.ethics-list li+li{margin-top:4px}
+
+/* Check-In Locked Banner (1x per hari) */
+.locked-banner{
+  background:var(--okl);
+  border:1.5px solid color-mix(in srgb,var(--ok) 35%,transparent);
+  border-radius:16px;padding:14px;
+}
+.locked-banner[hidden]{display:none !important}
+.checkin-locked-area.is-locked{
+  opacity:.55;
+  pointer-events:none;
+  filter:grayscale(.2);
+}
+
+/* DiCE Preset Cards */
+.preset-card{
+  padding:12px 14px;border:1.5px solid var(--ln);border-radius:14px;
+  background:var(--card);cursor:pointer;text-align:left;width:100%;
+  transition:all .15s;color:var(--tx);font:inherit;
+}
+.preset-card.sel{border-color:var(--b);background:var(--bl)}
+.preset-card+.preset-card{margin-top:8px}
+.chip-row{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chip-btn{
+  padding:6px 12px;border-radius:99px;border:1.5px solid var(--ln);
+  background:var(--card);color:var(--tx);font:600 12px inherit;cursor:pointer;font-family:inherit;
+}
+.chip-btn.sel{background:var(--b);border-color:var(--b);color:#fff}
+
+/* Bottom Navbar (Hanya tampil saat sudah login) */
+.nav{
+  position:fixed;left:50%;transform:translateX(-50%);
+  bottom:calc(10px + env(safe-area-inset-bottom,0));
+  width:min(456px,calc(100% - 24px));
+  display:grid;grid-template-columns:repeat(4,1fr);
+  background:var(--card);border:1px solid var(--ln);border-radius:22px;padding:6px;
+  box-shadow:0 12px 30px -10px rgba(11,87,184,.4);z-index:20;
+}
+.nav[hidden]{display:none !important;}
+.nav button{
+  border:0;background:none;padding:8px 0;border-radius:16px;color:var(--mu);
+  font:600 11px inherit;font-family:inherit;display:flex;flex-direction:column;
+  align-items:center;gap:2px;cursor:pointer;
+}
+.nav button.on{background:var(--bl);color:var(--b)}
+.nav svg{width:22px;height:22px}
+
+/* Chat Styling */
+.msg{max-width:86%;padding:12px 14px;border-radius:18px;font-size:14px;line-height:1.55;word-wrap:break-word}
+.me{margin-left:auto;background:var(--b);color:#fff;border-bottom-right-radius:5px}
+.ai{background:var(--card);border:1px solid var(--ln);border-bottom-left-radius:5px}
+.chat-quick-prompts{
+  display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none;
+}
+.chat-quick-prompts::-webkit-scrollbar{display:none}
+.chat-qp-btn{
+  flex:none;padding:6px 12px;border-radius:99px;border:1px solid var(--ln);
+  background:var(--card);color:var(--tx);font:600 11.5px inherit;cursor:pointer;
+}
+.chat-qp-btn:hover{border-color:var(--b);color:var(--b)}
+
+.chatbar-wrap{
+  position:fixed;left:50%;transform:translateX(-50%);
+  bottom:calc(84px + env(safe-area-inset-bottom,0));
+  width:min(456px,calc(100% - 24px));z-index:25;
+  display:flex;flex-direction:column;gap:6px;
+}
+.chatbar-wrap[hidden]{display:none !important}
+.micro-notif{
+  align-self:center;
+  background:var(--card);
+  border:1.5px solid var(--b);
+  color:var(--bd);
+  padding:5px 12px;
+  border-radius:99px;
+  font-size:11.5px;
+  font-weight:600;
+  box-shadow:0 4px 14px -4px rgba(21,115,230,.35);
+  opacity:0;
+  transform:translateY(6px);
+  pointer-events:none;
+  transition:opacity .25s ease, transform .25s ease;
+}
+.micro-notif.show{opacity:1;transform:translateY(0)}
+.chatbar{display:flex;gap:8px;width:100%}
+.chatbar input{border-radius:16px;box-shadow:0 6px 20px -10px rgba(0,0,0,.3)}
+.chatbar button{
+  width:50px;flex:none;border:0;border-radius:16px;background:var(--b);
+  color:#fff;font-size:18px;cursor:pointer;display:grid;place-items:center;
+}
+
+/* Draggable Floating Mascot di Dashboard */
+.floating-mascot-wrap{
+  position:fixed;
+  z-index:35;
+  touch-action:none;
+  user-select:none;
+  cursor:grab;
+  display:flex;
+  flex-direction:column;
+  align-items:flex-end;
+}
+.floating-mascot-wrap.dragging{cursor:grabbing}
+.floating-mascot-wrap[hidden]{display:none !important}
+.mascot-bubble{
+  max-width:240px;
+  background:var(--card);
+  color:var(--tx);
+  border:1.5px solid var(--b);
+  border-radius:16px 16px 4px 16px;
+  padding:10px 12px;
+  font-size:12px;
+  line-height:1.42;
+  box-shadow:0 10px 24px -8px rgba(11,87,184,.42);
+  margin-bottom:8px;
+  position:relative;
+  opacity:0;
+  transform:translateY(6px) scale(.96);
+  pointer-events:none;
+  transition:opacity .22s ease, transform .22s ease;
+}
+.mascot-bubble.visible{
+  opacity:1;
+  transform:translateY(0) scale(1);
+}
+.mascot-bubble strong{color:var(--b)}
+.mascot-avatar-btn{
+  width:60px;height:60px;border-radius:50%;
+  background:linear-gradient(145deg,#1573e6,#0b57b8);
+  border:3px solid var(--card);
+  box-shadow:0 10px 25px -6px rgba(21,115,230,.65);
+  display:grid;place-items:center;
+  transition:transform .15s ease;
+  position:relative;
+}
+.floating-mascot-wrap.dragging .mascot-avatar-btn{transform:scale(1.12)}
+.mascot-badge{
+  position:absolute;bottom:-2px;right:-2px;
+  background:var(--ok);color:#fff;font-size:9px;font-weight:800;
+  padding:2px 6px;border-radius:99px;border:2px solid var(--card);
+}
+
+.mascot{
+  width:56px;height:56px;border-radius:50%;background:var(--bl);
+  border:2px solid var(--b);display:grid;place-items:center;flex:none;
+}
+.toast{
+  position:fixed;top:calc(14px + env(safe-area-inset-top,0));left:50%;
+  transform:translate(-50%,-80px);background:var(--tx);color:var(--bg);
+  padding:10px 16px;border-radius:99px;font-weight:600;z-index:60;font-size:13px;
+  box-shadow:0 10px 25px -8px rgba(0,0,0,.45);
+}
+
+@media (min-width: 900px){
+  .app{
+    max-width:none;
+    width:calc(100% - 248px);
+    margin:0 0 0 248px;
+  }
+  .global-top-bar{
+    max-width:1180px;
+    height:72px;
+    margin:0 auto;
+    padding:18px 32px 10px;
+  }
+  .view{
+    min-height:calc(100vh - 72px);
+    max-width:1180px;
+    margin:0 auto;
+    padding:14px 32px 48px;
+  }
+  #home,
+  #auth,
+  #checkin,
+  #irt,
+  #prof{
+    max-width:820px;
+  }
+  #chat{
+    max-width:980px;
+  }
+  .nav{
+    left:0;
+    top:0;
+    bottom:auto;
+    transform:none;
+    width:248px;
+    height:100vh;
+    grid-template-columns:1fr;
+    grid-auto-rows:min-content;
+    gap:7px;
+    padding:92px 16px 18px;
+    border:0;
+    border-right:1px solid var(--ln);
+    border-radius:0;
+    background:var(--card);
+  }
+  .nav::before{
+    content:"NARA";
+    position:absolute;
+    left:24px;
+    top:24px;
+    color:var(--b);
+    font-size:22px;
+    font-weight:800;
+    letter-spacing:-.04em;
+  }
+  .nav button{
+    width:100%;
+    min-height:50px;
+    flex-direction:row;
+    justify-content:flex-start;
+    gap:12px;
+    padding:12px 16px;
+    border-radius:14px;
+    font-size:13px;
+  }
+  .nav button svg{
+    width:20px;
+    height:20px;
+  }
+  #dash > .stack{
+    display:grid;
+    grid-template-columns:repeat(12,minmax(0,1fr));
+    gap:16px;
+  }
+  #dash > .stack > *{
+    margin-top:0;
+  }
+  #dash > .stack > .top{
+    grid-column:1 / -1;
+  }
+  #dash > .stack > .filter-bar,
+  #dash > .stack > .ethics-box{
+    grid-column:1 / -1;
+  }
+  #dash > .stack > .stack{
+    grid-column:1 / -1;
+  }
+  #dash > .stack > .stack:not(.card){
+    display:grid;
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    align-items:start;
+    gap:16px;
+  }
+  #dash > .stack > .row{
+    grid-column:1 / -1;
+  }
+  #dash > .stack > .card[data-sec="trend"]{
+    grid-column:1 / span 7;
+  }
+  #dash > .stack > .card[data-sec="shap"]{
+    grid-column:8 / span 5;
+  }
+  #dash > .stack > .card[data-sec="dice"]{
+    grid-column:1 / -1;
+  }
+  #dash .filter-bar{
+    grid-template-columns:1fr 1fr;
+  }
+  #dash .card.score{
+    min-height:150px;
+  }
+  #dash .chart{
+    height:210px;
+  }
+  #dicePanelPreset{
+    display:grid;
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    gap:10px;
+  }
+  #dicePanelPreset .preset-card{
+    min-height:128px;
+  }
+  #dicePanelPreset .preset-card + .preset-card{
+    margin-top:0;
+  }
+  #checkin > .stack,
+  #irt > .stack{
+    max-width:820px;
+  }
+  #checkinFormBody{
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:14px;
+  }
+  #checkinFormBody > :nth-child(1),
+  #checkinFormBody > :nth-child(5),
+  #checkinFormBody > .btn{
+    grid-column:1 / -1;
+  }
+  .chatbar-wrap{
+    left:calc(248px + (100vw - 248px) / 2);
+    width:min(920px,calc(100% - 310px));
+    bottom:20px;
+  }
+  #chat .chatbar-wrap{
+    bottom:24px;
+  }
+  .chatbar-wrap .chat-quick-prompts{
+    max-width:100%;
+  }
+  #cm{
+    max-width:920px;
+  }
+  #cm + .chatbar-wrap{
+    display:flex;
+  }
+  .floating-mascot-wrap{
+    right:28px !important;
+  }
+}
+
+@media (min-width: 900px) and (max-width: 1199px){
+  #dash > .stack > .stack:not(.card){
+    grid-template-columns:repeat(2,minmax(0,1fr));
+  }
+  #dash > .stack > .stack:not(.card) > .score:last-child{
+    grid-column:1 / -1;
+  }
+  #dash > .stack > .card[data-sec="trend"]{
+    grid-column:1 / -1;
+  }
+  #dash > .stack > .card[data-sec="shap"]{
+    grid-column:1 / -1;
+  }
+  #dicePanelPreset{
+    grid-template-columns:1fr;
+  }
+  #dicePanelPreset .preset-card + .preset-card{
+    margin-top:10px;
+  }
+  #dash .card.score{
+    min-height:172px;
+  }
+  #dash .chart{
+    height:180px;
+  }
+}
+
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="toast" id="toast" role="status"></div>
+
+<div class="app">
+
+<!-- ==================== GLOBAL TOP BAR (IKON MATAHARI/BULAN & ID/ENG) ==================== -->
+<div class="global-top-bar">
+  <span class="pill" style="font-size:11px">NARA AI · Personal Health</span>
+  <div class="top-controls">
+    <button type="button" class="lang-toggle" id="btnLangToggle" aria-label="Switch Language ID / ENG">
+      <span id="langIdBadge" class="act">ID</span>
+      <span class="dim">/</span>
+      <span id="langEnBadge" class="dim">ENG</span>
+    </button>
+    <button type="button" class="theme-toggle" id="btnThemeToggle" aria-label="Toggle Light/Dark Mode" title="Light / Dark Mode">
+      <svg id="themeSunIcon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" style="display:none">
+        <circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+      </svg>
+      <svg id="themeMoonIcon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+      </svg>
+    </button>
+  </div>
+</div>
+
+<!-- ==================== TAHAP 0: ONBOARDING & PERKENALAN MASKOT NARA ==================== -->
+<section class="view on" id="home">
+  <div class="stack">
+    <div class="hero">
+      <div class="row" style="justify-content:flex-start;gap:10px">
+        <div class="logo" style="padding:4px">
+          <svg width="34" height="34" viewBox="0 0 64 64" fill="none">
+            <circle cx="32" cy="34" r="22" fill="#e6f0fd" stroke="#1573e6" stroke-width="3"/>
+            <path d="M22 14c3-5 17-5 20 0" stroke="#1573e6" stroke-width="3" stroke-linecap="round"/>
+            <circle cx="24" cy="32" r="3" fill="#0e2a47"/>
+            <circle cx="40" cy="32" r="3" fill="#0e2a47"/>
+            <path d="M26 41c3 3 9 3 12 0" stroke="#1573e6" stroke-width="3" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <span class="pill" style="background:rgba(255,255,255,.2);color:#fff">NARA · Personal Health Assistant</span>
+      </div>
+      <h1 style="margin-top:18px" id="welcomeTitle">Halo! Aku Nara.</h1>
+      <p style="margin:8px 0 56px" id="heroSubtitle">Teman harianmu untuk menjaga kejernihan pikiran, memantau energi mental, dan mencegah kelelahan kognitif sejak dini.</p>
+      <svg class="ecg" viewBox="0 0 400 50" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <path id="ecg" d="M0 28h110l14-18 16 38 14-30 10 10h60l14-18 16 38 14-30 10 10h122"/>
+      </svg>
+    </div>
+
+    <div class="card">
+      <div class="row" style="margin-bottom:14px">
+        <h2 id="howItWorksTitle">Cara Kerja NARA</h2>
+        <span class="pill ok" id="howItWorksBadge">1x Check-in / Hari</span>
+      </div>
+      <ul class="steps" style="padding:0">
+        <li><span class="n">1</span><div><h3 id="step1Title">Konteks Harian &amp; Screening Gejala</h3><p class="mu" id="step1Desc">Catat durasi tidur, fokus kerja, jeda mikro, dan pilih keluhan gejala mental/kognitif harian.</p></div></li>
+        <li><span class="n">2</span><div><h3 id="step2Title">Asesmen Adaptif IRT</h3><p class="mu" id="step2Desc">Sistem memilih pertanyaan paling informatif secara adaptif dan otomatis meringkas sesi saat presisi tercapai.</p></div></li>
+        <li><span class="n">3</span><div><h3 id="step3Title">Dashboard XGBoost, DiCE &amp; Chat</h3><p class="mu" id="step3Desc">Pantau skor risiko, lihat 5 faktor kontribusi utama, simulasi kebiasaan, dan diskusi dengan Nara.</p></div></li>
+      </ul>
+    </div>
+
+    <!-- Catatan Etika Skrining (Toggle Panah Saja) -->
+    <div class="ethics-box">
+      <button type="button" class="ethics-toggle-btn" id="toggleEthicsHome" aria-expanded="false" aria-label="Toggle Catatan Etika Skrining">
+        <span class="row" style="justify-content:flex-start;gap:8px">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--b)" stroke-width="2.2" stroke-linecap="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+          </svg>
+          <span id="ethicsHomeTitle">Catatan Etika Skrining</span>
+        </span>
+        <span class="chev-icon">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+        </span>
+      </button>
+      <div class="ethics-content" id="ethicsHomeContent" hidden>
+        <ul class="ethics-list" id="ethicsHomeList">
+          <li><b>Bukan Diagnosis Klinis:</b> Hasil prediksi dan perkiraan indikasi awal hanya bersifat skrining preventif, bukan pengganti evaluasi dokter atau psikolog klinis.</li>
+          <li><b>Kerahasiaan &amp; Otonomi:</b> Seluruh data asesmen dan catatan pribadi diproses secara terenkripsi dan sepenuhnya berada dalam kendali pengguna.</li>
+          <li><b>Rujukan Bantuan:</b> Jika distres terasa berat atau berkepanjangan, hubungi tenaga profesional atau layanan konseling <b>SEJIWA 119 ext. 8</b>.</li>
+        </ul>
+      </div>
+    </div>
+
+    <button class="btn" type="button" id="btnStartFromHome">Mulai Skrining</button>
+  </div>
+</section>
+
+<!-- ==================== TAHAP 1: AUTH (MASUK, DAFTAR & LUPA PASSWORD) ==================== -->
+<section class="view" id="auth">
+  <div class="stack">
+    <div class="top" style="margin-bottom:4px">
+      <button type="button" class="pill" data-go="home" id="btnBackIntro" style="border:0;cursor:pointer">← Perkenalan</button>
+      <span class="mu" id="authStepNote">Langkah Awal Akun</span>
+    </div>
+
+    <div style="text-align:center">
+      <div class="logo" style="margin:0 auto 10px;background:var(--b);color:#fff;box-shadow:0 8px 20px -6px var(--b)">N</div>
+      <h1>NARA</h1>
+      <p class="mu" id="authSubtitle">Masuk ke dashboard atau buat akun baru untuk memulai check-in</p>
+    </div>
+
+    <div class="card">
+      <div class="tabs" role="tablist" id="authTabs">
+        <button class="on" id="t1" type="button">Masuk</button>
+        <button id="t2" type="button">Daftar</button>
+      </div>
+
+      <!-- Form Login (Langsung ke Dashboard Utama) -->
+      <form id="fin">
+        <label class="f" for="e1">Email</label>
+        <input id="e1" type="email" placeholder="nama@email.com" required>
+        <label class="f" for="p1">Kata Sandi</label>
+        <input id="p1" type="password" placeholder="Masukkan kata sandi" required>
+        <div class="row" style="margin:12px 0 14px">
+          <label class="row" style="justify-content:flex-start;cursor:pointer">
+            <input type="checkbox" checked style="width:17px;height:17px;accent-color:var(--b)">
+            <span class="mu" id="lblRemember">Ingat Sesi</span>
+          </label>
+          <button type="button" class="link-btn" id="btnOpenForgot">Lupa Password?</button>
+        </div>
+        <button type="submit" class="btn" id="btnLoginSubmit">Masuk ke NARA</button>
+      </form>
+
+      <!-- Form Register (Akun baru langsung ke Check-In) -->
+      <form id="fup" hidden>
+        <label class="f" for="r1">Nama Lengkap</label>
+        <input id="r1" type="text" placeholder="Fikry Fathurrahman" required>
+        <label class="f" for="r2">Nama Panggilan (Sapaan Nara)</label>
+        <input id="r2" type="text" placeholder="Fikry" required>
+        <label class="f" for="r3">Email</label>
+        <input id="r3" type="email" placeholder="nama@email.com" required>
+        <label class="f" for="r4">Password</label>
+        <input id="r4" type="password" placeholder="Minimal 8 karakter" minlength="8" required>
+        <label class="f" for="r5">Kategori Aktivitas</label>
+        <select id="r5" required>
+          <option value="">Pilih kategori aktivitas utama</option>
+          <option value="Software Engineer">Software Engineer</option>
+          <option value="Mahasiswa / Pelajar">Mahasiswa / Pelajar</option>
+          <option value="Pekerja Kreatif">Pekerja Kreatif</option>
+          <option value="Lainnya">Lainnya</option>
+        </select>
+        <button type="submit" class="btn" id="btnRegSubmit" style="margin-top:16px">Daftar &amp; Mulai Check-In</button>
+      </form>
+
+      <!-- Form Lupa Password -->
+      <form id="fforgot" hidden>
+        <div class="row" style="margin-bottom:6px">
+          <h3 style="color:var(--b)">Reset Kata Sandi</h3>
+          <button type="button" class="link-btn" id="btnBackToLogin">← Kembali Masuk</button>
+        </div>
+        <p class="mu" id="passwordResetHelp" style="font-size:12px;margin-bottom:8px">Masukkan email terdaftar untuk menerima tautan reset kata sandi.</p>
+        <label class="f" for="fpEmail">Email Terdaftar</label>
+        <input id="fpEmail" type="email" placeholder="nama@email.com" required>
+        <div id="recoveryPasswordFields" hidden>
+          <label class="f" for="fpNewPass">Kata Sandi Baru</label>
+          <input id="fpNewPass" type="password" placeholder="Minimal 8 karakter" minlength="8">
+          <label class="f" for="fpConfirmPass">Konfirmasi Kata Sandi Baru</label>
+          <input id="fpConfirmPass" type="password" placeholder="Ulangi kata sandi baru" minlength="8">
+        </div>
+        <button type="submit" class="btn" id="btnPasswordResetSubmit" style="margin-top:14px">Kirim Tautan Reset</button>
+      </form>
+    </div>
+
+    <p class="mu" style="text-align:center">Privasi terjaga. Data psikometrik Anda terenkripsi end-to-end.</p>
+  </div>
+</section>
+
+<!-- ==================== TAHAP 2: KONTEKS HARIAN (MAKSIMAL 1X PER HARI) ==================== -->
+<section class="view" id="checkin">
+  <div class="stack">
+    <!-- Banner Notifikasi jika Check-in hari ini sudah terisi (1x sehari) -->
+    <div class="locked-banner" id="checkinLockedBanner" hidden>
+      <div class="row" style="justify-content:flex-start;gap:8px;margin-bottom:6px">
+        <span class="pill ok">✓ Check-In Hari Ini Selesai (1/1)</span>
+      </div>
+      <h3 style="color:var(--tx)">Kuota Check-In Harian Sudah Terisi</h3>
+      <p class="mu" style="margin-top:4px">
+        Kamu sudah mengisi Check-In 1 kali untuk hari ini (<b>6 Desember 2026</b>) sehingga formulir dikunci sementara. Jika ada perubahan kondisi atau gejala baru hari ini, ceritakan lewat <b>Chat AI Nara</b> agar skormu diperbarui otomatis.
+      </p>
+      <div class="row" style="margin-top:12px">
+        <button type="button" class="btn" style="min-height:42px;font-size:13.5px" data-go="chat">💬 Perbarui lewat Chat Nara</button>
+        <button type="button" class="btn sec" style="min-height:42px;font-size:13.5px" data-go="dash">Lihat Dashboard</button>
+      </div>
+    </div>
+
+    <div class="stack checkin-locked-area" id="checkinFormBody">
+      <div>
+        <div class="row mu"><span id="checkinStepLabel">Konteks Harian (1x / Hari)</span><b style="color:var(--b)">50%</b></div>
+        <div class="bar" style="margin-top:6px"><i style="width:50%"></i></div>
+      </div>
+      <div>
+        <h1 id="checkinHeading">Bagaimana ritme harian Anda?</h1>
+        <p class="mu" style="margin-top:6px" id="checkinSubheading">Bandingkan aktivitasmu hari ini dengan indikator batas normal kesehatan kognitif.</p>
+      </div>
+
+      <!-- Durasi Tidur + Indikator Normal -->
+      <div class="card">
+        <div class="row">
+          <h3 id="lblSleep">Durasi Tidur Semalam</h3>
+          <span class="pill wn" id="sleepStatusBadge">Kurang Tidur</span>
+        </div>
+        <div class="row" style="margin-top:6px">
+          <span class="mu">Normal: <b>7.0 – 9.0 jam</b></span>
+          <b style="color:var(--b);font-size:15px" id="sv">5.5 jam</b>
+        </div>
+        <input type="range" id="sl" min="3" max="11" step=".5" value="5.5" aria-label="Durasi tidur">
+        <div class="row mu"><span>3 jam</span><span>Ideal 7–9 jam</span><span>11 jam</span></div>
+      </div>
+
+      <!-- Kerja / Belajar Fokus + Indikator Normal -->
+      <div class="card">
+        <div class="row">
+          <h3 id="lblWork">Kerja / Belajar Fokus Hari Ini</h3>
+          <span class="pill rd" id="workStatusBadge">Berlebih / Overwork</span>
+        </div>
+        <div class="row" style="margin-top:6px">
+          <span class="mu">Normal: <b>6.0 – 8.0 jam</b></span>
+          <b style="color:var(--b);font-size:15px" id="wv">9.5 jam</b>
+        </div>
+        <input type="range" id="wk" min="1" max="14" step=".5" value="9.5" aria-label="Durasi fokus">
+        <div class="row mu"><span>1 jam</span><span>Normal 6–8 jam</span><span>14 jam</span></div>
+      </div>
+
+      <!-- Jeda Istirahat Mikro + Indikator Normal -->
+      <div class="card">
+        <div class="row">
+          <h3 id="lblBreak">Jeda Istirahat Mikro</h3>
+          <span class="pill wn" id="breakStatusBadge">Kurang Jeda</span>
+        </div>
+        <div class="row" style="margin-top:6px">
+          <div>
+            <p class="mu">Normal: <b>4 – 6x / hari</b> (5–10 menit)</p>
+            <p class="mu" style="font-size:11.5px">Setiap 60–90 menit sesi fokus</p>
+          </div>
+          <div class="row" style="gap:10px">
+            <button type="button" class="pill" id="bm" aria-label="Kurangi" style="border:0;font-size:18px;cursor:pointer;padding:6px 12px">−</button>
+            <b id="bv" style="min-width:22px;text-align:center;font-size:16px">2x</b>
+            <button type="button" class="pill" id="bp" aria-label="Tambah" style="border:0;font-size:18px;cursor:pointer;padding:6px 12px">+</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Persepsi Beban Tugas -->
+      <div class="card">
+        <h3 id="lblLoad">Persepsi Beban Tugas</h3>
+        <p class="mu" style="margin:2px 0 10px">1 = Sangat Ringan · 3 = Normal · 5 = Sangat Berat</p>
+        <div class="scale" id="ld">
+          <button type="button" data-val="1">1</button>
+          <button type="button" data-val="2">2</button>
+          <button type="button" data-val="3" class="sel">3</button>
+          <button type="button" data-val="4">4</button>
+          <button type="button" data-val="5">5</button>
+        </div>
+      </div>
+
+      <!-- Catatan Singkat (Tanpa tulisan instruksi "Klik keyword...") -->
+      <div class="card">
+        <h3>Catatan Singkat <span class="mu">(Screening Gejala Mental)</span></h3>
+        <p class="mu" style="font-size:12px;margin-top:5px">
+          Tuliskan kondisi emosional, fisik, atau beban pikiran yang kamu rasakan hari ini untuk mendukung <b>screening dini gejala mental &amp; kelelahan kognitif</b>:
+        </p>
+        <textarea id="dailyNote" rows="3" style="margin-top:8px;resize:none" placeholder="Ceritakan apa yang dirasakan hari ini..."></textarea>
+
+        <div class="kw-box" id="clickableKeywordsBox" aria-label="Pilihan keluhan harian">
+          <button type="button" class="kw-chip-btn" data-phrase="Kurang tidur & terasa mengantuk" data-weight="0.25">+ Kurang tidur</button>
+          <button type="button" class="kw-chip-btn" data-phrase="Deadline menumpuk & beban kerja tinggi" data-weight="0.22">+ Deadline menumpuk</button>
+          <button type="button" class="kw-chip-btn" data-phrase="Sulit fokus menyelesaikan tugas" data-weight="0.22">+ Sulit fokus</button>
+          <button type="button" class="kw-chip-btn" data-phrase="Cemas, gelisah, dan overthinking" data-weight="0.24">+ Cemas</button>
+          <button type="button" class="kw-chip-btn" data-phrase="Lelah emosional & mudah jenuh" data-weight="0.25">+ Lelah emosional</button>
+          <button type="button" class="kw-chip-btn" data-phrase="Pikiran penuh / brain fog saat berpikir" data-weight="0.24">+ Pikiran penuh</button>
+          <button type="button" class="kw-chip-btn pos" data-phrase="Merasa lebih lega dan cukup tenang" data-weight="-0.22">+ Merasa lebih lega</button>
+        </div>
+      </div>
+
+      <button type="button" class="btn" id="btnToIrt">Lanjut ke Pertanyaan Adaptif</button>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== TAHAP 3: ADAPTIVE IRT ENGINE ==================== -->
+<section class="view" id="irt">
+  <div class="stack">
+    <div class="top">
+      <button type="button" class="pill" id="btnIrtBack" style="border:0;cursor:pointer">← Kembali</button>
+      <h2>IRT Engine</h2>
+      <span style="width:70px"></span>
+    </div>
+
+    <div>
+      <div class="row">
+        <b id="irtStepLabel">Kalibrasi Psikometrik Adaptif</b>
+        <span class="pill ok" id="irtReductionBadge">Presisi AI: 52%</span>
+      </div>
+      <div class="bar" style="margin-top:8px"><i id="irtBar" style="width:25%"></i></div>
+    </div>
+
+    <div class="card">
+      <span class="pill" id="irtDim">Kelelahan Kognitif</span>
+      <h2 id="irtQuestion" style="margin-top:12px;line-height:1.5">Memuat pertanyaan adaptif...</h2>
+    </div>
+
+    <!-- 5 Pilihan Jawaban Tanpa Angka 0 1 2 3 4 -->
+    <div id="lk">
+      <button type="button" class="opt" data-score="0"><i class="dot"></i><span class="opt-lbl">Tidak Pernah</span></button>
+      <button type="button" class="opt" data-score="1"><i class="dot"></i><span class="opt-lbl">Jarang</span></button>
+      <button type="button" class="opt" data-score="2"><i class="dot"></i><span class="opt-lbl">Kadang-kadang</span></button>
+      <button type="button" class="opt" data-score="3"><i class="dot"></i><span class="opt-lbl">Sering</span></button>
+      <button type="button" class="opt" data-score="4"><i class="dot"></i><span class="opt-lbl">Hampir Selalu</span></button>
+    </div>
+    <p class="mu" id="irtAnswerHint" aria-live="polite">Pilih satu jawaban, lalu tekan Jawab &amp; Lanjut.</p>
+
+    <!-- IRT Engine Inspector (Tertutup / Hidden secara default, pakai tombol panah) -->
+    <div class="card" style="padding:13px 14px">
+      <button type="button" class="ethics-toggle-btn" id="toggleIrtInspector" aria-expanded="false" style="color:var(--tx)">
+        <span>IRT Engine Inspector</span>
+        <span class="chev-icon">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+        </span>
+      </button>
+      <div class="ethics-content" id="irtInspectorContent" hidden>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px">
+          <div class="card" style="padding:10px">
+            <p class="mu">θ (Theta) saat ini</p>
+            <h2 style="color:var(--b)" id="insTheta">+0.00</h2>
+          </div>
+          <div class="card" style="padding:10px">
+            <p class="mu">Standard Error SE(θ)</p>
+            <h2 id="insSe">0.85</h2>
+          </div>
+          <div class="card" style="padding:10px">
+            <p class="mu">Item terpilih</p>
+            <h3 id="insItemId">CF_01</h3>
+            <p class="mu" id="insItemParam">a=1.80, b=+0.40</p>
+          </div>
+          <div class="card" style="padding:10px">
+            <p class="mu">Fisher Information I(θ)</p>
+            <h2 style="color:var(--ok)" id="insFisher">0.81</h2>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <button type="button" class="btn" id="btnIrtNext">Jawab &amp; Lanjut</button>
+  </div>
+</section>
+
+<!-- ==================== TAHAP 4: DASHBOARD UTAMA ==================== -->
+<section class="view" id="dash">
+  <div class="stack">
+    <div class="top" style="margin-bottom:4px">
+      <div>
+        <p class="mu" id="dashGreeting">Ringkasan Psikometrik Harian</p>
+        <h1 style="font-size:22px" id="dashMainTitle">Dashboard Kesehatan Kognitif</h1>
+      </div>
+      <button type="button" class="pill" id="dashCheckinShortcut" style="border:0;cursor:pointer">↻ Check-In</button>
+    </div>
+
+    <!-- Global Filter di Bagian Atas (Periode Bulan & Urutan Waktu Saja) -->
+    <div class="filter-bar" aria-label="Filter Periode dan Urutan Waktu">
+      <div>
+        <label for="globalMonthFilter" id="lblFilterMonth">Periode Bulan</label>
+        <select id="globalMonthFilter">
+          <option value="2026-12">Desember 2026</option>
+          <option value="2026-11">November 2026</option>
+          <option value="2026-10">Oktober 2026</option>
+        </select>
+      </div>
+      <div>
+        <label for="globalSortFilter" id="lblFilterSort">Urutan Waktu</label>
+        <select id="globalSortFilter">
+          <option value="latest">Terbaru</option>
+          <option value="oldest">Terlama</option>
+          <option value="last7">7 Hari Terakhir</option>
+          <option value="last30">30 Hari Terakhir</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="row" style="flex-wrap:wrap">
+      <p class="pill" id="lastUpdateBadge">● Data Aktif: Hari ini</p>
+      <p class="pill ok" id="irtSummaryBadge">CAT-IRT: Presisi Optimal</p>
+    </div>
+
+    <!-- 3 Kartu Indikasi Utama -->
+    <div class="stack">
+      <div class="card score" id="cardBurnout" data-sec="burnout" style="--c:var(--rd)">
+        <div class="row"><h3 id="titleBurnout">Skor Risiko Burnout</h3><span class="pill rd" id="badgeBurnout">Tinggi</span></div>
+        <div class="row" style="justify-content:flex-start;align-items:baseline;gap:10px;margin:8px 0">
+          <span class="big" id="numBurnout" style="color:var(--rd)">74%</span>
+          <span class="mu" id="subBurnout">Prediksi XGBoost</span>
+        </div>
+        <div class="bar"><i id="barBurnout" style="width:74%;background:var(--rd)"></i></div>
+      </div>
+
+      <div class="card score" id="cardDep" data-sec="depression" style="--c:var(--wn)">
+        <div class="row"><h3 id="titleDep">Indikasi Depresi / Distres Afektif</h3><span class="pill wn" id="badgeDep">Sedang</span></div>
+        <div class="row" style="justify-content:flex-start;align-items:baseline;gap:10px;margin:8px 0">
+          <span class="big" id="numDep" style="color:var(--wn)">58%</span>
+          <span class="mu" id="subDep">Skor afektif &amp; emosional</span>
+        </div>
+        <div class="bar"><i id="barDep" style="width:58%;background:var(--wn)"></i></div>
+        <div class="diag-box">
+          <div class="row" style="margin-bottom:4px">
+            <span style="font-size:12px;font-weight:700;color:var(--tx)" id="lblPreliminaryDiag">Perkiraan Indikasi Awal:</span>
+            <span class="pill wn" id="depDiagTag" style="font-size:11px">Subklinis Ringan–Sedang</span>
+          </div>
+          <p style="font-size:12.5px;font-weight:600;color:var(--bd)" id="depDiagTitle">Indikasi Distres Afektif &amp; Kelelahan Emosional Ringan–Sedang</p>
+          <p class="mu" style="font-size:11.5px;margin-top:3px" id="depDiagDesc">Ditandai penurunan energi afektif dan kejenuhan mental. Disarankan pemulihan ritme tidur serta evaluasi lanjutan bila menetap &gt;2 minggu.</p>
+        </div>
+      </div>
+
+      <div class="card score" id="cardCog" data-sec="cognitive" style="--c:var(--rd)">
+        <div class="row"><h3 id="titleCog">Kelelahan Kognitif</h3><span class="pill rd" id="badgeCog">Tinggi</span></div>
+        <div class="row" style="justify-content:flex-start;align-items:baseline;gap:10px;margin:8px 0">
+          <span class="big" id="numCog" style="color:var(--rd)">71%</span>
+          <span class="mu" id="subCog">Beban atensi &amp; fokus</span>
+        </div>
+        <div class="bar"><i id="barCog" style="width:71%;background:var(--rd)"></i></div>
+      </div>
+    </div>
+
+    <!-- Grafik Tren Kognitif 7 Hari -->
+    <div class="card" data-sec="trend" style="cursor:pointer">
+      <div class="row" style="margin-bottom:6px">
+        <div>
+          <h2 id="trendTitle">Tren Kognitif 7 Hari</h2>
+          <p class="mu" id="trendSubtitle">Desember 2026 · Burnout vs Distres Afektif</p>
+        </div>
+        <div class="mu"><span style="color:var(--rd)">●</span> Burnout <span style="color:var(--b)">●</span> Afektif</div>
+      </div>
+      <div class="chart" style="margin-top:12px" id="ch"></div>
+      <div class="days" id="chDays"></div>
+    </div>
+
+    <!-- Kontribusi Faktor (SHAP): 5 Faktor Inti Terurut Tanpa Keyword Catatan -->
+    <div class="card" data-sec="shap" style="cursor:pointer">
+      <div class="row">
+        <h2 id="shapTitle">Kontribusi Faktor (SHAP)</h2>
+        <span class="pill" style="font-size:11px" id="shapBadge">5 Faktor · Terurut</span>
+      </div>
+      <p class="mu" style="margin:4px 0 12px" id="shapSubtitle">Faktor perilaku &amp; psikometrik diurutkan dari dampak paling besar</p>
+      <div class="stack" id="shapList" style="gap:10px"></div>
+    </div>
+
+    <!-- Simulasi Counterfactual (DiCE) 3 Mode -->
+    <div class="card" data-sec="dice" style="cursor:pointer">
+      <div class="row" style="margin-bottom:6px">
+        <h2 id="diceTitle">Simulasi Counterfactual (DiCE)</h2>
+        <span class="pill ok">3 Mode</span>
+      </div>
+      <p class="mu" style="margin-bottom:12px">Pilih rekomendasi otomatis, atur secara custom, atau tentukan langsung persentase target yang diinginkan.</p>
+
+      <div class="tabs three" role="tablist">
+        <button type="button" class="on" id="diceTabPreset">Rekomendasi</button>
+        <button type="button" id="diceTabManual">Custom</button>
+        <button type="button" id="diceTabTarget">Target %</button>
+      </div>
+
+      <!-- Mode 1: Rekomendasi -->
+      <div id="dicePanelPreset" style="margin-top:10px">
+        <button type="button" class="preset-card sel" data-preset="balanced">
+          <div class="row">
+            <strong>⚖️ Seimbang (Balanced)</strong>
+            <span class="pill ok">Direkomendasikan</span>
+          </div>
+          <p class="mu" style="margin-top:4px">Tidur <b>7.5 jam</b>, Fokus <b>7.5 jam</b>, Jeda mikro <b>5x/hari</b></p>
+        </button>
+
+        <button type="button" class="preset-card" data-preset="recovery">
+          <div class="row">
+            <strong>🌿 Pemulihan Cepat (Deep Recovery)</strong>
+            <span class="pill">Penurunan Maksimal</span>
+          </div>
+          <p class="mu" style="margin-top:4px">Tidur <b>8.5 jam</b>, Fokus <b>6.0 jam</b>, Jeda mikro <b>6x/hari</b></p>
+        </button>
+
+        <button type="button" class="preset-card" data-preset="minimal">
+          <div class="row">
+            <strong>⚡ Perubahan Minimal (Minimal Effort)</strong>
+            <span class="pill wn">Paling Mudah</span>
+          </div>
+          <p class="mu" style="margin-top:4px">Tidur <b>7.0 jam</b>, Fokus <b>8.0 jam</b>, Jeda mikro <b>4x/hari</b></p>
+        </button>
+      </div>
+
+      <!-- Mode 2: Custom -->
+      <div id="dicePanelManual" hidden style="margin-top:10px">
+        <div class="row"><h3>Target Tidur</h3><b style="color:var(--b)" id="ds">7.5 jam</b></div>
+        <input type="range" id="dsl" min="5" max="9.5" step=".5" value="7.5" aria-label="Target tidur">
+
+        <div class="row" style="margin-top:4px"><h3>Target Kerja Fokus</h3><b style="color:var(--b)" id="dw">7.5 jam</b></div>
+        <input type="range" id="dwl" min="4" max="12" step=".5" value="7.5" aria-label="Target fokus">
+
+        <div class="row" style="margin-top:4px"><h3>Jeda Mikro</h3><b style="color:var(--b)" id="db">5x / hari</b></div>
+        <input type="range" id="dbl" min="1" max="8" step="1" value="5" aria-label="Jeda mikro">
+      </div>
+
+      <!-- Mode 3: Target % (Inverse DiCE) -->
+      <div id="dicePanelTarget" hidden style="margin-top:10px">
+        <div class="row">
+          <h3>Target Skor Burnout yang Diinginkan</h3>
+          <b style="color:var(--b);font-size:16px" id="targetPctVal">35%</b>
+        </div>
+        <input type="range" id="targetPctSlider" min="20" max="65" step="1" value="35" aria-label="Target persentase burnout">
+        <div class="chip-row" id="targetQuickChips">
+          <button type="button" class="chip-btn" data-tpct="25">Target 25% (Aman)</button>
+          <button type="button" class="chip-btn sel" data-tpct="35">Target 35% (Ideal)</button>
+          <button type="button" class="chip-btn" data-tpct="45">Target 45% (Moderat)</button>
+        </div>
+        <div class="card" style="margin-top:10px;padding:12px;border-style:dashed">
+          <p class="mu" style="font-weight:600;color:var(--tx)">Resep Kebiasaan untuk Mencapai Target:</p>
+          <p class="mu" id="inverseRecipeText" style="margin-top:4px">Menghitung kombinasi optimal...</p>
+        </div>
+      </div>
+
+      <!-- Hasil Proyeksi -->
+      <div class="card" style="background:var(--bl);border:0;margin-top:12px">
+        <p class="mu" id="lblProjectedRisk">Proyeksi skor risiko burnout</p>
+        <div class="row" style="justify-content:flex-start;gap:12px;align-items:baseline;margin-top:4px">
+          <span class="big" style="color:var(--b)" id="ps">46%</span>
+          <span class="pill wn" id="pb">Sedang</span>
+        </div>
+        <p class="mu" id="pn" style="margin-top:6px"></p>
+      </div>
+    </div>
+
+    <!-- Catatan Etika Skrining di Dashboard (Toggle Panah Saja) -->
+    <div class="ethics-box">
+      <button type="button" class="ethics-toggle-btn" id="toggleEthicsDash" aria-expanded="false" aria-label="Toggle Catatan Etika Skrining">
+        <span id="ethicsDashTitle">⚖️ Catatan Etika Skrining</span>
+        <span class="chev-icon">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+        </span>
+      </button>
+      <div class="ethics-content" id="ethicsDashContent" hidden>
+        <p class="mu" style="font-size:12px">
+          Seluruh skor dan perkiraan indikasi awal di atas merupakan hasil pemodelan prediktif untuk deteksi dini, <b>bukan diagnosis medis/psikiatris resmi</b>. Bila Anda mengalami tekanan psikologis berat, silakan berkonsultasi dengan psikolog/psikiater atau hubungi <b>SEJIWA 119 ext. 8</b>.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== TAHAP 5: REAL-TIME CLOSED-LOOP AI CHAT ==================== -->
+<section class="view" id="chat">
+  <div class="stack" id="cm" style="padding-bottom:65px">
+    <div class="row" style="justify-content:flex-start;gap:12px">
+      <div class="mascot">
+        <svg width="32" height="32" viewBox="0 0 64 64" fill="none">
+          <circle cx="32" cy="34" r="22" fill="#ffffff" stroke="#1573e6" stroke-width="3.5"/>
+          <circle cx="24" cy="32" r="3" fill="#0e2a47"/>
+          <circle cx="40" cy="32" r="3" fill="#0e2a47"/>
+          <path d="M26 41c3 3 9 3 12 0" stroke="#1573e6" stroke-width="3" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div>
+        <h2 id="chatHeaderTitle">Nara — Asisten Kesehatan</h2>
+        <p class="pill ok" id="chatHeaderSub">● Aktif · Update Data Otomatis</p>
+      </div>
+    </div>
+
+    <div class="chat-quick-prompts" id="chatQuickPrompts">
+      <button type="button" class="chat-qp-btn" data-qmsg="Hari ini aku lembur banget dan susah tidur, kepala rasanya penuh">😫 Lembur &amp; Susah Tidur</button>
+      <button type="button" class="chat-qp-btn" data-qmsg="Aku merasa cemas dan kewalahan sama deadline yang menumpuk">😰 Cemas &amp; Kewalahan</button>
+      <button type="button" class="chat-qp-btn" data-qmsg="Setelah istirahat sebentar aku merasa jauh lebih lega dan tenang">🌿 Merasa Lebih Lega</button>
+    </div>
+
+    <div class="msg ai" id="chatWelcomeMsg">
+      Hai! Aku sudah melihat hasil asesmen harianmu. Kalau ada beban pikiran, rasa lelah, atau keluhan baru hari ini, ceritakan saja di sini supaya data dan skormu ter-update otomatis ya.
+    </div>
+  </div>
+</section>
+
+<!-- CHATBAR WRAPPER -->
+<div class="chatbar-wrap" id="chatbarWrap" hidden>
+  <div class="micro-notif" id="chatMicroNotif">● Data diperbarui: Skor Burnout menyesuaikan ke 74%</div>
+  <form class="chatbar" id="chatForm">
+    <input type="text" id="ci" placeholder="Ceritakan keluhan atau perasaanmu ke Nara..." autocomplete="off" aria-label="Pesan">
+    <button type="submit" id="cs" aria-label="Kirim">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M22 2L11 13M22 2l-7 20-4-9-9-4z"/>
+      </svg>
+    </button>
+  </form>
+</div>
+
+<!-- ==================== PENGATURAN ==================== -->
+<section class="view" id="settings">
+  <div class="stack">
+    <h1 id="settingsTitle">Pengaturan</h1>
+    <div class="card row settings-summary" style="justify-content:flex-start;gap:14px">
+      <div class="logo" id="settingsInitial" style="width:60px;height:60px;border-radius:50%;background:var(--b);color:#fff;font-size:20px">FF</div>
+      <div>
+        <div class="row" style="justify-content:flex-start;gap:8px">
+          <h2 id="settingsName">Fikry</h2>
+          <span class="pill ok">Aktif</span>
+        </div>
+        <p class="mu" id="settingsFullName">Fikry Fathurrahman</p>
+        <span class="pill" id="settingsRole" style="margin-top:6px">Software Engineer</span>
+      </div>
+    </div>
+    <button type="button" class="btn ghost" id="btnLogout">Keluar dari Akun</button>
+    <button type="button" class="setting-card card" id="btnSettingsProfile">
+      <span>
+        <strong id="settingsProfileTitle">Profil</strong>
+        <small id="settingsProfileDescription">Lihat dan edit informasi profil</small>
+      </span>
+      <span aria-hidden="true">›</span>
+    </button>
+    <button type="button" class="setting-card card" id="btnSettingsSecurity">
+      <span>
+        <strong id="settingsSecurityTitle">Privasi &amp; Keamanan Akun</strong>
+        <small id="settingsSecurityDescription">Email, verifikasi, dan password</small>
+      </span>
+      <span aria-hidden="true">›</span>
+    </button>
+  </div>
+</section>
+
+<!-- ==================== PROFIL PENGGUNA ==================== -->
+<section class="view" id="prof">
+  <div class="stack">
+    <button type="button" class="btn sec" data-go="settings" id="btnBackSettingsFromProfile">← Pengaturan</button>
+    <h1 id="profMainTitle">Profil Pengguna</h1>
+    <form class="card" id="pf">
+      <h2 id="profEditTitle">Edit Identitas Data</h2>
+      <label class="f" for="pa">Nama Lengkap</label>
+      <input id="pa" type="text" value="Fikry Fathurrahman" required>
+      <label class="f" for="pb2">Nama Panggilan (sapaan Nara)</label>
+      <input id="pb2" type="text" value="Fikry" required>
+      <label class="f" for="pd">Kategori Aktivitas</label>
+      <select id="pd">
+        <option value="Software Engineer">Software Engineer</option>
+        <option value="Mahasiswa / Pelajar">Mahasiswa / Pelajar</option>
+        <option value="Pekerja Kreatif">Pekerja Kreatif</option>
+        <option value="Lainnya">Lainnya</option>
+      </select>
+      <button type="submit" class="btn" id="btnSaveIdentity" style="margin-top:16px">Simpan Identitas</button>
+    </form>
+  </div>
+</section>
+
+<!-- ==================== PRIVASI & KEAMANAN AKUN ==================== -->
+<section class="view" id="security">
+  <div class="stack">
+    <button type="button" class="btn sec" data-go="settings" id="btnBackSettingsFromSecurity">← Pengaturan</button>
+    <h1 id="securityPageTitle">Privasi &amp; Keamanan Akun</h1>
+
+    <button type="button" class="setting-card card" id="btnOpenEmailVerification" aria-expanded="false" aria-controls="emailVerificationPanel">
+      <span>
+        <strong id="securityEmailTitle">Verifikasi Email</strong>
+        <small id="securityEmailDescription">Lihat status email akun</small>
+      </span>
+      <span aria-hidden="true">⌄</span>
+    </button>
+    <div class="card" id="emailVerificationPanel" hidden>
+      <p class="mu" id="securityEmailLabel">Email akun</p>
+      <p id="securityEmailValue" style="font-weight:700;word-break:break-word"></p>
+      <div class="row" style="justify-content:flex-start;gap:10px;margin-top:12px">
+        <button type="button" class="btn sec" id="btnVerifyAccount">Verifikasi Email</button>
+        <span class="pill wn" id="accountVerificationStatus">Belum diverifikasi</span>
+      </div>
+      <p class="mu" id="profileVerificationNote" style="margin-top:10px">Tombol ini hanya menandai status manual; tidak mengirim email atau memeriksa kepemilikan email.</p>
+    </div>
+
+    <button type="button" class="setting-card card" id="btnOpenPasswordSettings" aria-expanded="false" aria-controls="passUpdateForm">
+      <span>
+        <strong id="securityPasswordTitle">Ubah Password</strong>
+        <small id="securityPasswordDescription">Perbarui password akun</small>
+      </span>
+      <span aria-hidden="true">⌄</span>
+    </button>
+    <form class="card" id="passUpdateForm" hidden>
+      <div>
+        <h2 id="profPassTitle">Ubah Password</h2>
+        <p class="mu" id="passwordSectionHelp" style="margin-top:4px">Gunakan password unik yang tidak dipakai di akun lain.</p>
+      </div>
+      <label class="f" for="oldPassInput" id="oldPassLabel">Password Saat Ini</label>
+      <div class="password-field">
+        <input id="oldPassInput" type="password" autocomplete="current-password" placeholder="Masukkan password saat ini" required>
+        <button type="button" class="password-toggle" data-password-toggle="oldPassInput">Tampilkan</button>
+      </div>
+      <label class="f" for="newPassInput" id="newPassLabel">Password Baru</label>
+      <div class="password-field">
+        <input id="newPassInput" type="password" autocomplete="new-password" placeholder="Minimal 8 karakter" minlength="8" required>
+        <button type="button" class="password-toggle" data-password-toggle="newPassInput">Tampilkan</button>
+      </div>
+      <p class="mu" id="passwordRequirement">Minimal 8 karakter. Gunakan kombinasi yang sulit ditebak.</p>
+      <label class="f" for="confirmNewPassInput" id="confirmNewPassLabel">Konfirmasi Password Baru</label>
+      <div class="password-field">
+        <input id="confirmNewPassInput" type="password" autocomplete="new-password" placeholder="Ulangi password baru" minlength="8" required>
+        <button type="button" class="password-toggle" data-password-toggle="confirmNewPassInput">Tampilkan</button>
+      </div>
+      <button type="submit" class="btn sec" id="btnUpdatePass" style="margin-top:16px">Simpan Password Baru</button>
+    </form>
+
+    <section class="card danger-zone">
+      <h2 id="deleteAccountTitle">Hapus Akun</h2>
+      <p class="mu" id="deleteAccountDescription" style="margin-top:6px">Penghapusan akun dan seluruh data terkait bersifat permanen.</p>
+      <button type="button" class="btn ghost" id="btnOpenDeleteAccount" style="margin-top:14px">Hapus Akun</button>
+    </section>
+  </div>
+</section>
+
+<dialog class="confirm-dialog" id="deleteAccountDialog" aria-labelledby="deleteDialogTitle">
+  <form id="deleteAccountForm">
+    <h2 id="deleteDialogTitle">Hapus akun secara permanen?</h2>
+    <p class="mu" id="deleteDialogWarning">Profil, check-in, dan riwayat chat akan dihapus permanen dan tidak dapat dipulihkan.</p>
+    <label class="f" for="deleteConfirmInput" id="deleteConfirmLabel">Ketik HAPUS AKUN untuk melanjutkan</label>
+    <input id="deleteConfirmInput" type="text" autocomplete="off" spellcheck="false" required>
+    <div class="confirm-actions">
+      <button type="button" class="btn sec" id="btnCancelDeleteAccount">Batal</button>
+      <button type="submit" class="btn danger" id="btnConfirmDeleteAccount" disabled>Hapus Permanen</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- ==================== DRAGGABLE FLOATING MASCOT ==================== -->
+<div class="floating-mascot-wrap" id="floatingMascot" hidden style="right:18px;bottom:92px;">
+  <div class="mascot-bubble" id="mascotBubble"></div>
+  <div class="mascot-avatar-btn" title="Tahan untuk geser, klik untuk chat dengan Nara">
+    <svg id="mascotFaceSvg" width="38" height="38" viewBox="0 0 64 64" fill="none">
+      <circle cx="32" cy="34" r="22" fill="#ffffff"/>
+      <path d="M22 14c3-5 17-5 20 0" stroke="#93c5fd" stroke-width="3" stroke-linecap="round"/>
+      <g id="eyesNormal">
+        <circle cx="24" cy="32" r="3.2" fill="#0e2a47"/>
+        <circle cx="40" cy="32" r="3.2" fill="#0e2a47"/>
+      </g>
+      <g id="eyesDrag" style="display:none">
+        <circle cx="24" cy="31" r="4.2" fill="none" stroke="#0e2a47" stroke-width="2.5"/>
+        <circle cx="40" cy="31" r="4.2" fill="none" stroke="#0e2a47" stroke-width="2.5"/>
+      </g>
+      <path id="mouthNormal" d="M26 41c3 3 9 3 12 0" stroke="#1573e6" stroke-width="3" stroke-linecap="round"/>
+      <circle id="mouthDrag" cx="32" cy="42" r="3.5" fill="#1573e6" style="display:none"/>
+    </svg>
+    <span class="mascot-badge">CHAT</span>
+  </div>
+</div>
+
+<!-- ==================== NAVBAR BAWAH (MUNCUL HANYA SAAT SUDAH LOGIN) ==================== -->
+<nav class="nav" id="nav" hidden aria-label="Navigasi utama">
+  <button type="button" data-go="dash" class="on" id="navHome">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+      <path d="M3 11l9-8 9 8v9a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1z"/>
+    </svg><span>Home</span>
+  </button>
+  <button type="button" data-go="checkin" id="navCheckin">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+      <path d="M9 11l3 3 8-8M20 12v7a2 2 0 01-2 2H6a2 2 0 01-2-2V5a2 2 0 012-2h9"/>
+    </svg><span>Check-in</span>
+  </button>
+  <button type="button" data-go="chat" id="navChat">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+      <path d="M21 12a8 8 0 01-11.6 7.1L4 20l1-4.6A8 8 0 1121 12z"/>
+    </svg><span>Nara</span>
+  </button>
+  <button type="button" data-go="settings" id="navSettings">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+      <circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0116 0"/>
+    </svg><span>Profil</span>
+  </button>
+</nav>
+
+</div>
+
+<script>
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const rm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+
+let lenis;
+try {
+  lenis = new Lenis({ lerp: 0.09 });
+  gsap.ticker.add(t => lenis.raf(t * 1000));
+  gsap.ticker.lagSmoothing(0);
+} catch (e) {}
+
+function toast(m) {
+  const t = $('#toast');
+  if (!t) return;
+  t.textContent = m;
+  gsap.killTweensOf(t);
+  gsap.timeline()
+    .to(t, { y: 0, duration: 0.35, ease: 'back.out(1.7)' })
+    .to(t, { y: -80, delay: 2.2, duration: 0.25 });
+}
+
+/* ==================== 1. THEME SWITCHER (IKON SAJA) ==================== */
+let isDarkMode = matchMedia('(prefers-color-scheme:dark)').matches;
+function applyTheme(dark) {
+  isDarkMode = dark;
+  document.documentElement.classList.toggle('dark', dark);
+  $('#themeSunIcon').style.display = dark ? 'block' : 'none';
+  $('#themeMoonIcon').style.display = dark ? 'none' : 'block';
+}
+applyTheme(isDarkMode);
+$('#btnThemeToggle').addEventListener('click', () => applyTheme(!isDarkMode));
+
+/* ==================== 2. LANGUAGE SWITCHER (ID / ENG) ==================== */
+let currentLang = 'id';
+const I18N = {
+  id: {
+    heroSubtitle: 'Teman harianmu untuk menjaga kejernihan pikiran, memantau energi mental, dan mencegah kelelahan kognitif sejak dini.',
+    howItWorksTitle: 'Cara Kerja NARA',
+    howItWorksBadge: '1x Check-in / Hari',
+    step1Title: 'Konteks Harian & Screening Gejala',
+    step1Desc: 'Catat durasi tidur, fokus kerja, jeda mikro, dan pilih keluhan gejala mental/kognitif harian.',
+    step2Title: 'Asesmen Adaptif IRT',
+    step2Desc: 'Sistem memilih pertanyaan paling informatif secara adaptif dan otomatis meringkas sesi saat presisi tercapai.',
+    step3Title: 'Dashboard XGBoost, DiCE & Chat',
+    step3Desc: 'Pantau skor risiko, lihat 5 faktor kontribusi utama, simulasi kebiasaan, dan diskusi dengan Nara.',
+    ethicsHomeTitle: 'Catatan Etika Skrining',
+    btnStartFromHome: 'Mulai Skrining',
+    btnBackIntro: '← Perkenalan',
+    authStepNote: 'Langkah Awal Akun',
+    authSubtitle: 'Masuk ke dashboard atau buat akun baru untuk memulai check-in',
+    t1: 'Masuk',
+    t2: 'Daftar',
+    lblRemember: 'Ingat Sesi',
+    btnOpenForgot: 'Lupa Password?',
+    btnLoginSubmit: 'Masuk ke NARA',
+    btnRegSubmit: 'Daftar & Mulai Check-In',
+    checkinStepLabel: 'Konteks Harian (1x / Hari)',
+    checkinHeading: 'Bagaimana ritme harian Anda?',
+    checkinSubheading: 'Bandingkan aktivitasmu hari ini dengan indikator batas normal kesehatan kognitif.',
+    lblSleep: 'Durasi Tidur Semalam',
+    lblWork: 'Kerja / Belajar Fokus Hari Ini',
+    lblBreak: 'Jeda Istirahat Mikro',
+    lblLoad: 'Persepsi Beban Tugas',
+    btnToIrt: 'Lanjut ke Pertanyaan Adaptif',
+    irtStepLabel: 'Kalibrasi Psikometrik Adaptif',
+    btnIrtNext: 'Jawab & Lanjut',
+    btnIrtRetrySave: 'Coba Simpan Lagi',
+    btnIrtSaving: 'Menyimpan...',
+    irtAnswerHint: 'Pilih satu jawaban, lalu tekan Jawab & Lanjut.',
+    irtAnswerSelectedHint: 'Jawaban dipilih. Tekan Jawab & Lanjut untuk melanjutkan.',
+    irtOptions: ['Tidak Pernah', 'Jarang', 'Kadang-kadang', 'Sering', 'Hampir Selalu'],
+    dashMainTitle: 'Dashboard Kesehatan Kognitif',
+    lblFilterMonth: 'Periode Bulan',
+    lblFilterSort: 'Urutan Waktu',
+    sortOptions: {
+      latest: 'Terbaru',
+      oldest: 'Terlama',
+      last7: '7 Hari Terakhir',
+      last30: '30 Hari Terakhir'
+    },
+    titleBurnout: 'Skor Risiko Burnout',
+    titleDep: 'Indikasi Depresi / Distres Afektif',
+    titleCog: 'Kelelahan Kognitif',
+    lblPreliminaryDiag: 'Perkiraan Indikasi Awal:',
+    trendTitle: 'Tren Kognitif 7 Hari',
+    shapTitle: 'Kontribusi Faktor (SHAP)',
+    shapBadge: '5 Faktor · Terurut',
+    diceTitle: 'Simulasi Counterfactual (DiCE)',
+    diceTabPreset: 'Rekomendasi',
+    diceTabManual: 'Custom',
+    diceTabTarget: 'Target %',
+    lblProjectedRisk: 'Proyeksi skor risiko burnout',
+    ethicsDashTitle: '⚖️ Catatan Etika Skrining',
+    chatHeaderTitle: 'Nara — Asisten Kesehatan',
+    chatHeaderSub: '● Aktif · Update Data Otomatis',
+    chatPlaceholder: 'Ceritakan keluhan atau perasaanmu ke Nara...',
+    settingsTitle: 'Pengaturan',
+    settingsProfileTitle: 'Profil',
+    settingsProfileDescription: 'Lihat dan edit informasi profil',
+    settingsSecurityTitle: 'Privasi & Keamanan Akun',
+    settingsSecurityDescription: 'Verifikasi email dan ubah password',
+    btnBackSettings: '← Pengaturan',
+    profMainTitle: 'Profil Pengguna',
+    profEditTitle: 'Edit Identitas Data',
+    securityPageTitle: 'Privasi & Keamanan Akun',
+    securityEmailTitle: 'Verifikasi Email',
+    securityEmailDescription: 'Lihat status email akun',
+    securityEmailLabel: 'Email akun',
+    securityPasswordTitle: 'Ubah Password',
+    securityPasswordDescription: 'Perbarui password akun',
+    profPassTitle: 'Ubah Password',
+    btnSaveIdentity: 'Simpan Identitas',
+    btnUpdatePass: 'Simpan Password Baru',
+    passwordSectionHelp: 'Gunakan password unik yang tidak dipakai di akun lain.',
+    oldPassLabel: 'Password Saat Ini',
+    newPassLabel: 'Password Baru',
+    confirmNewPassLabel: 'Konfirmasi Password Baru',
+    oldPassPlaceholder: 'Masukkan password saat ini',
+    newPassPlaceholder: 'Minimal 8 karakter',
+    confirmPassPlaceholder: 'Ulangi password baru',
+    passwordRequirement: 'Minimal 8 karakter. Gunakan kombinasi yang sulit ditebak.',
+    showPassword: 'Tampilkan',
+    hidePassword: 'Sembunyikan',
+    passwordMismatch: 'Konfirmasi password baru tidak cocok.',
+    passwordSame: 'Password baru harus berbeda dari password saat ini.',
+    passwordUpdated: 'Password berhasil diperbarui.',
+    passwordUpdateError: 'Password gagal diperbarui: ',
+    deleteAccountTitle: 'Zona Bahaya: Hapus Akun',
+    deleteAccountDescription: 'Penghapusan akun beserta profil, check-in, dan riwayat chat bersifat permanen.',
+    btnOpenDeleteAccount: 'Hapus Akun',
+    deleteDialogTitle: 'Hapus akun secara permanen?',
+    deleteDialogWarning: 'Profil, seluruh check-in, dan riwayat chat akan dihapus permanen dan tidak dapat dipulihkan.',
+    deleteConfirmLabel: 'Ketik {phrase} untuk melanjutkan',
+    deletePhrase: 'HAPUS AKUN',
+    deleteConfirmPlaceholder: 'HAPUS AKUN',
+    deleteCancel: 'Batal',
+    deleteConfirm: 'Hapus Permanen',
+    deleteSuccess: 'Akun dan data berhasil dihapus.',
+    deleteError: 'Akun gagal dihapus: ',
+    profileVerificationNote: 'Tombol ini hanya menandai status manual; tidak mengirim email atau memeriksa kepemilikan email.',
+    profileVerified: 'Ditandai terverifikasi (manual)',
+    profileNotVerified: 'Belum diverifikasi',
+    btnVerifyAccount: 'Verifikasi Email',
+    accountVerifiedToast: 'Akun ditandai terverifikasi secara manual.',
+    accountVerificationError: 'Status verifikasi gagal diperbarui: ',
+    btnLogout: 'Keluar dari Akun',
+    navLabels: ['Home', 'Check-in', 'Nara', 'Pengaturan']
+  },
+  en: {
+    heroSubtitle: 'Your daily companion to maintain mental clarity, monitor cognitive energy, and prevent burnout early.',
+    howItWorksTitle: 'How NARA Works',
+    howItWorksBadge: '1x Check-in / Day',
+    step1Title: 'Daily Context & Symptom Screening',
+    step1Desc: 'Log sleep duration, focus hours, micro-breaks, and select daily mental/cognitive symptom indicators.',
+    step2Title: 'Adaptive IRT Assessment',
+    step2Desc: 'The engine selects the most informative questions adaptively and stops early once precision is reached.',
+    step3Title: 'XGBoost, DiCE & AI Chat Dashboard',
+    step3Desc: 'Track risk scores, inspect top 5 SHAP drivers, simulate habit changes, and talk with Nara.',
+    ethicsHomeTitle: 'Ethical Screening Note',
+    btnStartFromHome: 'Start Screening',
+    btnBackIntro: '← Introduction',
+    authStepNote: 'Account Setup',
+    authSubtitle: 'Sign in to your dashboard or register a new account to begin check-in',
+    t1: 'Sign In',
+    t2: 'Register',
+    lblRemember: 'Remember Session',
+    btnOpenForgot: 'Forgot Password?',
+    btnLoginSubmit: 'Sign In to NARA',
+    btnRegSubmit: 'Register & Start Check-In',
+    checkinStepLabel: 'Daily Context (1x / Day)',
+    checkinHeading: 'How is your daily rhythm?',
+    checkinSubheading: 'Compare today’s habits against healthy cognitive baseline indicators.',
+    lblSleep: 'Last Night Sleep Duration',
+    lblWork: 'Focused Work / Study Today',
+    lblBreak: 'Micro-Break Frequency',
+    lblLoad: 'Perceived Task Load',
+    btnToIrt: 'Continue to Adaptive Questions',
+    irtStepLabel: 'Adaptive Psychometric Calibration',
+    btnIrtNext: 'Submit & Continue',
+    btnIrtRetrySave: 'Retry Save',
+    btnIrtSaving: 'Saving...',
+    irtAnswerHint: 'Select one answer, then press Submit & Continue.',
+    irtAnswerSelectedHint: 'Answer selected. Press Submit & Continue to proceed.',
+    irtOptions: ['Never', 'Rarely', 'Sometimes', 'Often', 'Almost Always'],
+    dashMainTitle: 'Cognitive Health Dashboard',
+    lblFilterMonth: 'Month Period',
+    lblFilterSort: 'Sort by Time',
+    sortOptions: {
+      latest: 'Newest First',
+      oldest: 'Oldest First',
+      last7: 'Last 7 Days',
+      last30: 'Last 30 Days'
+    },
+    titleBurnout: 'Burnout Risk Score',
+    titleDep: 'Depression / Affective Distress',
+    titleCog: 'Cognitive Fatigue',
+    lblPreliminaryDiag: 'Preliminary Screening Indication:',
+    trendTitle: '7-Day Cognitive Trend',
+    shapTitle: 'Factor Contributions (SHAP)',
+    shapBadge: '5 Factors · Ranked',
+    diceTitle: 'Counterfactual Simulation (DiCE)',
+    diceTabPreset: 'Recommended',
+    diceTabManual: 'Custom',
+    diceTabTarget: 'Target %',
+    lblProjectedRisk: 'Projected burnout risk score',
+    ethicsDashTitle: '⚖️ Ethical Screening Note',
+    chatHeaderTitle: 'Nara — Health Assistant',
+    chatHeaderSub: '● Active · Auto State Sync',
+    chatPlaceholder: 'Share how you feel or what is on your mind with Nara...',
+    settingsTitle: 'Settings',
+    settingsProfileTitle: 'Profile',
+    settingsProfileDescription: 'View and edit your profile information',
+    settingsSecurityTitle: 'Privacy & Account Security',
+    settingsSecurityDescription: 'Email verification and password',
+    btnBackSettings: '← Settings',
+    profMainTitle: 'User Profile',
+    profEditTitle: 'Edit Profile Identity',
+    securityPageTitle: 'Privacy & Account Security',
+    securityEmailTitle: 'Verify Email',
+    securityEmailDescription: 'View your account email status',
+    securityEmailLabel: 'Account email',
+    securityPasswordTitle: 'Change Password',
+    securityPasswordDescription: 'Update your account password',
+    profPassTitle: 'Change Password',
+    btnSaveIdentity: 'Save Identity',
+    btnUpdatePass: 'Save New Password',
+    passwordSectionHelp: 'Use a unique password that you do not use on other accounts.',
+    oldPassLabel: 'Current Password',
+    newPassLabel: 'New Password',
+    confirmNewPassLabel: 'Confirm New Password',
+    oldPassPlaceholder: 'Enter your current password',
+    newPassPlaceholder: 'At least 8 characters',
+    confirmPassPlaceholder: 'Re-enter your new password',
+    passwordRequirement: 'At least 8 characters. Use a hard-to-guess combination.',
+    showPassword: 'Show',
+    hidePassword: 'Hide',
+    passwordMismatch: 'New passwords do not match.',
+    passwordSame: 'Your new password must differ from your current password.',
+    passwordUpdated: 'Password updated successfully.',
+    passwordUpdateError: 'Could not update password: ',
+    deleteAccountTitle: 'Danger Zone: Delete Account',
+    deleteAccountDescription: 'Deleting your account, profile, check-ins, and chat history is permanent.',
+    btnOpenDeleteAccount: 'Delete Account',
+    deleteDialogTitle: 'Permanently delete your account?',
+    deleteDialogWarning: 'Your profile, all check-ins, and chat history will be permanently deleted and cannot be restored.',
+    deleteConfirmLabel: 'Type {phrase} to continue',
+    deletePhrase: 'DELETE ACCOUNT',
+    deleteConfirmPlaceholder: 'DELETE ACCOUNT',
+    deleteCancel: 'Cancel',
+    deleteConfirm: 'Delete Permanently',
+    deleteSuccess: 'Your account and data have been deleted.',
+    deleteError: 'Could not delete account: ',
+    profileVerificationNote: 'This button only sets a manual status; it does not send email or verify email ownership.',
+    profileVerified: 'Marked verified (manual)',
+    profileNotVerified: 'Not verified',
+    btnVerifyAccount: 'Verify Email',
+    accountVerifiedToast: 'Account marked as manually verified.',
+    accountVerificationError: 'Could not update verification status: ',
+    btnLogout: 'Sign Out',
+    navLabels: ['Home', 'Check-in', 'Nara', 'Settings']
+  }
+};
+
+function applyLanguage(lang) {
+  currentLang = lang;
+  const d = I18N[lang];
+  $('#langIdBadge').className = lang === 'id' ? 'act' : 'dim';
+  $('#langEnBadge').className = lang === 'en' ? 'act' : 'dim';
+
+  $('#heroSubtitle').textContent = d.heroSubtitle;
+  $('#howItWorksTitle').textContent = d.howItWorksTitle;
+  $('#howItWorksBadge').textContent = d.howItWorksBadge;
+  $('#step1Title').textContent = d.step1Title;
+  $('#step1Desc').textContent = d.step1Desc;
+  $('#step2Title').textContent = d.step2Title;
+  $('#step2Desc').textContent = d.step2Desc;
+  $('#step3Title').textContent = d.step3Title;
+  $('#step3Desc').textContent = d.step3Desc;
+  $('#ethicsHomeTitle').textContent = d.ethicsHomeTitle;
+  $('#btnStartFromHome').textContent = d.btnStartFromHome;
+
+  $('#btnBackIntro').textContent = d.btnBackIntro;
+  $('#authStepNote').textContent = d.authStepNote;
+  $('#authSubtitle').textContent = d.authSubtitle;
+  $('#t1').textContent = d.t1;
+  $('#t2').textContent = d.t2;
+  $('#lblRemember').textContent = d.lblRemember;
+  $('#btnOpenForgot').textContent = d.btnOpenForgot;
+  $('#btnLoginSubmit').textContent = d.btnLoginSubmit;
+  $('#btnRegSubmit').textContent = d.btnRegSubmit;
+
+  $('#checkinStepLabel').textContent = d.checkinStepLabel;
+  $('#checkinHeading').textContent = d.checkinHeading;
+  $('#checkinSubheading').textContent = d.checkinSubheading;
+  $('#lblSleep').textContent = d.lblSleep;
+  $('#lblWork').textContent = d.lblWork;
+  $('#lblBreak').textContent = d.lblBreak;
+  $('#lblLoad').textContent = d.lblLoad;
+  $('#btnToIrt').textContent = d.btnToIrt;
+
+  $('#irtStepLabel').textContent = d.irtStepLabel;
+  $('#irtAnswerHint').textContent = d.irtAnswerHint;
+  $('#btnIrtNext').textContent = state.irt.pendingCheckin ? d.btnIrtRetrySave : d.btnIrtNext;
+  $$('#lk .opt-lbl').forEach((span, i) => {
+    if (d.irtOptions[i]) span.textContent = d.irtOptions[i];
+  });
+
+  $('#dashMainTitle').textContent = d.dashMainTitle;
+  $('#lblFilterMonth').textContent = d.lblFilterMonth;
+  $('#lblFilterSort').textContent = d.lblFilterSort;
+  const sortSel = $('#globalSortFilter');
+  [...sortSel.options].forEach(opt => {
+    if (d.sortOptions[opt.value]) opt.textContent = d.sortOptions[opt.value];
+  });
+
+  $('#titleBurnout').textContent = d.titleBurnout;
+  $('#titleDep').textContent = d.titleDep;
+  $('#titleCog').textContent = d.titleCog;
+  $('#lblPreliminaryDiag').textContent = d.lblPreliminaryDiag;
+  $('#trendTitle').textContent = d.trendTitle;
+  $('#shapTitle').textContent = d.shapTitle;
+  $('#shapBadge').textContent = d.shapBadge;
+  $('#diceTitle').textContent = d.diceTitle;
+  $('#diceTabPreset').textContent = d.diceTabPreset;
+  $('#diceTabManual').textContent = d.diceTabManual;
+  $('#diceTabTarget').textContent = d.diceTabTarget;
+  $('#lblProjectedRisk').textContent = d.lblProjectedRisk;
+  $('#ethicsDashTitle').textContent = d.ethicsDashTitle;
+
+  $('#chatHeaderTitle').textContent = d.chatHeaderTitle;
+  $('#chatHeaderSub').textContent = d.chatHeaderSub;
+  $('#ci').placeholder = d.chatPlaceholder;
+
+  $('#settingsTitle').textContent = d.settingsTitle;
+  $('#settingsProfileTitle').textContent = d.settingsProfileTitle;
+  $('#settingsProfileDescription').textContent = d.settingsProfileDescription;
+  $('#settingsSecurityTitle').textContent = d.settingsSecurityTitle;
+  $('#settingsSecurityDescription').textContent = d.settingsSecurityDescription;
+  $('#btnBackSettingsFromProfile').textContent = d.btnBackSettings;
+  $('#btnBackSettingsFromSecurity').textContent = d.btnBackSettings;
+  $('#profMainTitle').textContent = d.profMainTitle;
+  $('#profEditTitle').textContent = d.profEditTitle;
+  $('#securityPageTitle').textContent = d.securityPageTitle;
+  $('#securityEmailTitle').textContent = d.securityEmailTitle;
+  $('#securityEmailDescription').textContent = d.securityEmailDescription;
+  $('#securityEmailLabel').textContent = d.securityEmailLabel;
+  $('#securityPasswordTitle').textContent = d.securityPasswordTitle;
+  $('#securityPasswordDescription').textContent = d.securityPasswordDescription;
+  $('#profPassTitle').textContent = d.profPassTitle;
+  $('#btnSaveIdentity').textContent = d.btnSaveIdentity;
+  $('#btnUpdatePass').textContent = d.btnUpdatePass;
+  $('#passwordSectionHelp').textContent = d.passwordSectionHelp;
+  $('#oldPassLabel').textContent = d.oldPassLabel;
+  $('#newPassLabel').textContent = d.newPassLabel;
+  $('#confirmNewPassLabel').textContent = d.confirmNewPassLabel;
+  $('#oldPassInput').placeholder = d.oldPassPlaceholder;
+  $('#newPassInput').placeholder = d.newPassPlaceholder;
+  $('#confirmNewPassInput').placeholder = d.confirmPassPlaceholder;
+  $('#passwordRequirement').textContent = d.passwordRequirement;
+  $$('[data-password-toggle]').forEach(button => {
+    const input = document.getElementById(button.dataset.passwordToggle);
+    button.textContent = input.type === 'password' ? d.showPassword : d.hidePassword;
+    button.setAttribute('aria-label', button.textContent);
+  });
+  $('#deleteAccountTitle').textContent = d.deleteAccountTitle;
+  $('#deleteAccountDescription').textContent = d.deleteAccountDescription;
+  $('#btnOpenDeleteAccount').textContent = d.btnOpenDeleteAccount;
+  $('#deleteDialogTitle').textContent = d.deleteDialogTitle;
+  $('#deleteDialogWarning').textContent = d.deleteDialogWarning;
+  $('#deleteConfirmLabel').textContent = d.deleteConfirmLabel.replace('{phrase}', d.deletePhrase);
+  $('#deleteConfirmInput').placeholder = d.deleteConfirmPlaceholder;
+  $('#btnCancelDeleteAccount').textContent = d.deleteCancel;
+  $('#btnConfirmDeleteAccount').textContent = d.deleteConfirm;
+  $('#btnConfirmDeleteAccount').disabled =
+    $('#deleteConfirmInput').value.trim().toUpperCase() !== d.deletePhrase;
+  $('#profileVerificationNote').textContent = d.profileVerificationNote;
+  $('#btnVerifyAccount').textContent = d.btnVerifyAccount;
+  $('#accountVerificationStatus').textContent = state.user.accountVerified ? d.profileVerified : d.profileNotVerified;
+  $('#btnLogout').textContent = d.btnLogout;
+
+  const navIds = ['#navHome span', '#navCheckin span', '#navChat span', '#navSettings span'];
+  navIds.forEach((sel, idx) => {
+    const el = $(sel);
+    if (el) el.textContent = d.navLabels[idx];
+  });
+
+  if (state.isLoggedIn) updateDashboardUI();
+}
+
+$('#btnLangToggle').addEventListener('click', () => {
+  applyLanguage(currentLang === 'id' ? 'en' : 'id');
+});
+
+/* ==================== COLLAPSIBLE TOGGLES (PANAH BERPUTAR) ==================== */
+function setupCollapsibleToggle(btnId, contentId) {
+  const btn = $(btnId);
+  const content = $(contentId);
+  if (!btn || !content) return;
+  btn.addEventListener('click', () => {
+    const isHidden = content.hidden;
+    content.hidden = !isHidden;
+    btn.setAttribute('aria-expanded', String(isHidden));
+  });
+}
+setupCollapsibleToggle('#toggleEthicsHome', '#ethicsHomeContent');
+setupCollapsibleToggle('#toggleEthicsDash', '#ethicsDashContent');
+setupCollapsibleToggle('#toggleIrtInspector', '#irtInspectorContent');
+
+/* ==================== CENTRAL APPLICATION STATE ==================== */
+const TODAY_KEY = new Date().toLocaleDateString('en-CA');
+
+const state = {
+  isLoggedIn: false,
+  checkedInDate: null,
+  user: {
+    fullName: 'Masukan nama lengkap anda',
+    nickname: 'Maasukan nama panggilan anda',
+    email: 'Masukan email anda',
+    role: 'Silahkan masukan kategori aktivitas anda',
+    accountVerified: false,
+  },
+  context: {
+    sleep: 5.5,
+    focus: 9.5,
+    breaks: 2,
+    load: 3,
+    note: '',
+    detectedKeywords: []
+  },
+  irt: {
+    theta: 0.0,
+    se: 0.85,
+    step: 0,
+    minSteps: 4,
+    maxSteps: 20,
+    seThreshold: 0.36,
+    askedIds: [],
+    completedCount: 5,
+    currentItem: null,
+    pendingCheckin: null
+  },
+  scores: {
+    burnout: 74,
+    depression: 58,
+    cognitive: 71
+  },
+  dice: {
+    mode: 'preset',
+    preset: 'balanced',
+    targetPct: 35
+  },
+  globalMonth: '2026-12',
+  globalSort: 'latest',
+  monthlyRecords: {
+    '2026-12': [
+      { label: '30 Nov', fullDate: '30 Nov 2026', burnout: 52, dep: 40, cog: 50, sleep: 7.0, focus: 7.5, breaks: 4, load: 3, theta: 0.15 },
+      { label: '01 Des', fullDate: '01 Des 2026', burnout: 58, dep: 44, cog: 55, sleep: 6.5, focus: 8.0, breaks: 3, load: 3, theta: 0.35 },
+      { label: '02 Des', fullDate: '02 Des 2026', burnout: 64, dep: 50, cog: 62, sleep: 6.0, focus: 8.5, breaks: 3, load: 4, theta: 0.58 },
+      { label: '03 Des', fullDate: '03 Des 2026', burnout: 61, dep: 48, cog: 59, sleep: 6.5, focus: 8.0, breaks: 4, load: 3, theta: 0.45 },
+      { label: '04 Des', fullDate: '04 Des 2026', burnout: 70, dep: 55, cog: 68, sleep: 5.5, focus: 9.0, breaks: 2, load: 4, theta: 0.85 },
+      { label: '05 Des', fullDate: '05 Des 2026', burnout: 68, dep: 53, cog: 66, sleep: 6.0, focus: 9.0, breaks: 2, load: 4, theta: 0.78 },
+      { label: 'Hari Ini', fullDate: '06 Des 2026 (Hari Ini)', burnout: 74, dep: 58, cog: 71, sleep: 5.5, focus: 9.5, breaks: 2, load: 3, theta: 0.95, isToday: true }
+    ],
+    '2026-11': [
+      { label: '04 Nov', fullDate: '04 Nov 2026', burnout: 42, dep: 32, cog: 40, sleep: 7.5, focus: 7.0, breaks: 5, load: 2, theta: -0.35 },
+      { label: '08 Nov', fullDate: '08 Nov 2026', burnout: 46, dep: 35, cog: 44, sleep: 7.5, focus: 7.5, breaks: 4, load: 2, theta: -0.20 },
+      { label: '12 Nov', fullDate: '12 Nov 2026', burnout: 49, dep: 38, cog: 47, sleep: 7.0, focus: 7.5, breaks: 4, load: 3, theta: -0.05 },
+      { label: '16 Nov', fullDate: '16 Nov 2026', burnout: 44, dep: 34, cog: 42, sleep: 7.5, focus: 7.0, breaks: 5, load: 2, theta: -0.25 },
+      { label: '20 Nov', fullDate: '20 Nov 2026', burnout: 53, dep: 41, cog: 51, sleep: 6.5, focus: 8.0, breaks: 3, load: 3, theta: 0.22 },
+      { label: '24 Nov', fullDate: '24 Nov 2026', burnout: 50, dep: 39, cog: 48, sleep: 7.0, focus: 7.5, breaks: 4, load: 3, theta: 0.08 },
+      { label: '28 Nov', fullDate: '28 Nov 2026', burnout: 47, dep: 36, cog: 45, sleep: 7.5, focus: 7.0, breaks: 5, load: 2, theta: -0.15 }
+    ],
+    '2026-10': [
+      { label: '03 Okt', fullDate: '03 Okt 2026', burnout: 36, dep: 28, cog: 34, sleep: 8.0, focus: 6.5, breaks: 5, load: 2, theta: -0.60 },
+      { label: '07 Okt', fullDate: '07 Okt 2026', burnout: 39, dep: 30, cog: 38, sleep: 7.5, focus: 7.0, breaks: 5, load: 2, theta: -0.45 },
+      { label: '11 Okt', fullDate: '11 Okt 2026', burnout: 45, dep: 35, cog: 43, sleep: 7.0, focus: 7.5, breaks: 4, load: 3, theta: -0.18 },
+      { label: '15 Okt', fullDate: '15 Okt 2026', burnout: 41, dep: 31, cog: 39, sleep: 7.5, focus: 7.0, breaks: 5, load: 2, theta: -0.38 },
+      { label: '19 Okt', fullDate: '19 Okt 2026', burnout: 48, dep: 37, cog: 46, sleep: 6.5, focus: 8.0, breaks: 4, load: 3, theta: 0.05 },
+      { label: '23 Okt', fullDate: '23 Okt 2026', burnout: 43, dep: 33, cog: 41, sleep: 7.5, focus: 7.0, breaks: 5, load: 2, theta: -0.28 },
+      { label: '27 Okt', fullDate: '27 Okt 2026', burnout: 38, dep: 29, cog: 36, sleep: 8.0, focus: 6.5, breaks: 6, load: 2, theta: -0.52 }
+    ]
+  },
+  activeDashboardSnapshot: null
+};
+
+const API_BASE_URL = 'http://127.0.0.1:8000';
+let apiAccessToken = sessionStorage.getItem('nara_access_token') || localStorage.getItem('nara_access_token');
+let apiRefreshToken = sessionStorage.getItem('nara_refresh_token') || localStorage.getItem('nara_refresh_token');
+let passwordRecoveryMode = false;
+const recoveryParams = new URLSearchParams(location.hash.slice(1));
+if (recoveryParams.get('type') === 'recovery' && recoveryParams.get('access_token')) {
+  passwordRecoveryMode = true;
+  apiAccessToken = recoveryParams.get('access_token');
+  apiRefreshToken = recoveryParams.get('refresh_token');
+  sessionStorage.setItem('nara_access_token', apiAccessToken);
+  if (apiRefreshToken) sessionStorage.setItem('nara_refresh_token', apiRefreshToken);
+}
+
+function saveAuthSession(session) {
+  apiAccessToken = session.access_token;
+  apiRefreshToken = session.refresh_token;
+  const remember = $('#fin input[type="checkbox"]').checked;
+  const storage = remember ? localStorage : sessionStorage;
+  const otherStorage = remember ? sessionStorage : localStorage;
+  otherStorage.removeItem('nara_access_token');
+  otherStorage.removeItem('nara_refresh_token');
+  storage.setItem('nara_access_token', apiAccessToken);
+  storage.setItem('nara_refresh_token', apiRefreshToken);
+}
+
+function upsertSavedCheckin(saved) {
+  const month = saved.checkin_date.slice(0, 7);
+  const date = new Date(`${saved.checkin_date}T00:00:00`);
+  const isToday = saved.checkin_date === TODAY_KEY;
+  const locale = currentLang === 'id' ? 'id-ID' : 'en-US';
+  const record = {
+    dateKey: saved.checkin_date,
+    label: isToday
+      ? (currentLang === 'id' ? 'Hari Ini' : 'Today')
+      : date.toLocaleDateString(locale, { day: '2-digit', month: 'short' }),
+    fullDate: `${date.toLocaleDateString(locale, { day: '2-digit', month: 'short', year: 'numeric' })}${isToday ? ` (${currentLang === 'id' ? 'Hari Ini' : 'Today'})` : ''}`,
+    burnout: saved.burnout_score,
+    dep: saved.depression_score,
+    cog: saved.cognitive_score,
+    sleep: Number(saved.sleep_hours),
+    focus: Number(saved.focus_hours),
+    breaks: saved.micro_breaks,
+    load: saved.task_load,
+    theta: Number(saved.irt_theta),
+    isToday
+  };
+  const records = state.monthlyRecords[month] || [];
+  state.monthlyRecords[month] = [...records.filter(item => item.dateKey !== saved.checkin_date), record]
+    .sort((a, b) => a.dateKey.localeCompare(b.dateKey));
+  state.globalMonth = month;
+  $('#globalMonthFilter').value = month;
+
+  state.context.sleep = record.sleep;
+  state.context.focus = record.focus;
+  state.context.breaks = record.breaks;
+  state.context.load = record.load;
+  state.context.note = saved.note_text || '';
+  state.irt.theta = record.theta;
+  state.irt.se = Number(saved.irt_se);
+  state.scores.burnout = record.burnout;
+  state.scores.depression = record.dep;
+  state.scores.cognitive = record.cog;
+  if (isToday) state.checkedInDate = saved.checkin_date;
+}
+
+function clearAuthSession() {
+  apiAccessToken = null;
+  apiRefreshToken = null;
+  ['nara_access_token', 'nara_refresh_token'].forEach(key => {
+    sessionStorage.removeItem(key);
+    localStorage.removeItem(key);
+  });
+}
+
+async function fetchWithTimeout(url, options) {
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), 15000);
+  try {
+    return await fetch(url, { ...options, signal: controller.signal });
+  } catch (error) {
+    if (error.name === 'AbortError') {
+      throw new Error('Backend tidak merespons selama 15 detik. Periksa koneksi, lalu coba simpan lagi');
+    }
+    throw error;
+  } finally {
+    clearTimeout(timeoutId);
+  }
+}
+
+async function apiRequest(path, options = {}, allowRefresh = true) {
+  const headers = { 'Content-Type': 'application/json', ...options.headers };
+  if (apiAccessToken && !options.noAuth) headers.Authorization = `Bearer ${apiAccessToken}`;
+
+  let response = await fetchWithTimeout(`${API_BASE_URL}${path}`, {
+    method: options.method || 'GET',
+    headers,
+    body: options.body ? JSON.stringify(options.body) : undefined
+  });
+
+  if (response.status === 401 && allowRefresh && apiRefreshToken && path !== '/api/auth/refresh') {
+    const refreshed = await fetchWithTimeout(
+      `${API_BASE_URL}/api/auth/refresh?refresh_token=${encodeURIComponent(apiRefreshToken)}`,
+      { method: 'POST' }
+    );
+    if (refreshed.ok) {
+      saveAuthSession(await refreshed.json());
+      return apiRequest(path, options, false);
+    }
+    clearAuthSession();
+  }
+
+  const responseText = await response.text();
+  let result = {};
+  if (responseText) {
+    try {
+      result = JSON.parse(responseText);
+    } catch {
+      result = { detail: responseText };
+    }
+  }
+  if (!response.ok) {
+    const detail = typeof result === 'string' ? result : result.detail || result.message;
+    throw new Error(detail || `Permintaan gagal (${response.status})`);
+  }
+  return result;
+}
+
+function applyAccountData(account) {
+  const profile = account.profile;
+  state.isLoggedIn = true;
+  state.user.fullName = profile.full_name;
+  state.user.nickname = profile.nickname;
+  state.user.email = profile.email;
+  state.user.role = profile.role_category;
+  state.user.accountVerified = Boolean(profile.account_verified);
+
+  const grouped = {};
+  (account.checkins || []).forEach(row => {
+    const month = row.checkin_date.slice(0, 7);
+    const date = new Date(`${row.checkin_date}T00:00:00`);
+    const isToday = row.checkin_date === TODAY_KEY;
+    (grouped[month] ||= []).push({
+      dateKey: row.checkin_date,
+      label: isToday ? 'Hari Ini' : date.toLocaleDateString(currentLang === 'id' ? 'id-ID' : 'en-US', { day: '2-digit', month: 'short' }),
+      fullDate: `${date.toLocaleDateString(currentLang === 'id' ? 'id-ID' : 'en-US', { day: '2-digit', month: 'short', year: 'numeric' })}${isToday ? ' (Hari Ini)' : ''}`,
+      burnout: row.burnout_score,
+      dep: row.depression_score,
+      cog: row.cognitive_score,
+      sleep: Number(row.sleep_hours),
+      focus: Number(row.focus_hours),
+      breaks: row.micro_breaks,
+      load: row.task_load,
+      theta: Number(row.irt_theta),
+      isToday
+    });
+  });
+  Object.values(grouped).forEach(records => records.sort((a, b) => a.dateKey.localeCompare(b.dateKey)));
+  state.monthlyRecords = grouped;
+
+  const monthSelect = $('#globalMonthFilter');
+  const monthKeys = Object.keys(grouped).sort().reverse();
+  state.globalMonth = monthKeys[0] || TODAY_KEY.slice(0, 7);
+  if (!monthKeys.includes(state.globalMonth)) monthKeys.unshift(state.globalMonth);
+  monthSelect.replaceChildren(...monthKeys.map(month => {
+    const date = new Date(`${month}-01T00:00:00`);
+    return new Option(date.toLocaleDateString(currentLang === 'id' ? 'id-ID' : 'en-US', { month: 'long', year: 'numeric' }), month);
+  }));
+  monthSelect.value = state.globalMonth;
+  state.globalSort = 'latest';
+  $('#globalSortFilter').value = state.globalSort;
+
+  const latest = (account.checkins || [])[0];
+  state.checkedInDate = latest?.checkin_date === TODAY_KEY ? latest.checkin_date : null;
+  if (latest) {
+    state.context.sleep = Number(latest.sleep_hours);
+    state.context.focus = Number(latest.focus_hours);
+    state.context.breaks = latest.micro_breaks;
+    state.context.load = latest.task_load;
+    state.context.note = latest.note_text || '';
+    state.irt.theta = Number(latest.irt_theta);
+    state.irt.se = Number(latest.irt_se);
+    state.scores.burnout = latest.burnout_score;
+    state.scores.depression = latest.depression_score;
+    state.scores.cognitive = latest.cognitive_score;
+  }
+
+  applyUserProfileToUI();
+  $('#sl').value = state.context.sleep;
+  $('#sv').textContent = `${state.context.sleep.toFixed(1)} jam`;
+  $('#wk').value = state.context.focus;
+  $('#wv').textContent = `${state.context.focus.toFixed(1)} jam`;
+  $('#bv').textContent = `${state.context.breaks}x`;
+  $$('#ld button').forEach(button => button.classList.toggle('sel', +button.dataset.val === state.context.load));
+  $('#dailyNote').value = state.context.note;
+  updateCheckinIndicators();
+  syncCheckinLockUI();
+
+  const chat = $('#cm');
+  chat.querySelectorAll('.msg:not(#chatWelcomeMsg)').forEach(message => message.remove());
+  const messages = account.messages || [];
+  $('#chatWelcomeMsg').hidden = messages.length > 0;
+  messages.forEach(message => addChatBubble(message.sender === 'user' ? 'me' : 'ai', message.content));
+}
+
+async function restoreAuthSession() {
+  if (passwordRecoveryMode) {
+    $('#authTabs').hidden = true;
+    $('#fin').hidden = true;
+    $('#fup').hidden = true;
+    $('#fforgot').hidden = false;
+    $('#fpEmail').hidden = true;
+    $('#fpEmail').required = false;
+    $('#recoveryPasswordFields').hidden = false;
+    $('#fpNewPass').required = true;
+    $('#fpConfirmPass').required = true;
+    $('#passwordResetHelp').textContent = 'Tentukan kata sandi baru untuk menyelesaikan pemulihan akun.';
+    $('#btnPasswordResetSubmit').textContent = 'Simpan Kata Sandi Baru';
+    go('auth');
+    return;
+  }
+  if (!apiAccessToken) return;
+  try {
+    const account = await apiRequest('/api/auth/me');
+    applyAccountData(account);
+    go(account.checkins?.length ? 'dash' : 'checkin');
+  } catch (error) {
+    clearAuthSession();
+    toast(`Sesi Supabase tidak dapat dipulihkan: ${error.message}`);
+  }
+}
+
+/* ==================== BANK SOAL PSIKOMETRIK IRT (20 ITEM TERKALIBRASI) ==================== */
+const IRT_ITEM_BANK = [
+  { id: 'EE_01', dim: 'Emotional Exhaustion', a: 1.85, b: -1.35, text: 'Seberapa sering Anda merasa energi emosional Anda terkuras habis setelah menyelesaikan aktivitas harian?' },
+  { id: 'EE_02', dim: 'Emotional Exhaustion', a: 1.78, b: -0.75, text: 'Seberapa sering Anda merasa mudah tersinggung atau kehilangan kesabaran terhadap hal-hal sepele saat beraktivitas?' },
+  { id: 'EE_03', dim: 'Emotional Exhaustion', a: 1.92, b: -0.15, text: 'Seberapa sering Anda merasa sudah lelah secara mental bahkan sejak baru bangun tidur di pagi hari?' },
+  { id: 'EE_04', dim: 'Emotional Exhaustion', a: 2.04, b: +0.35, text: 'Seberapa sering Anda merasa usaha yang Anda keluarkan terasa jauh lebih besar daripada hasil yang Anda rasakan?' },
+  { id: 'EE_05', dim: 'Emotional Exhaustion', a: 1.88, b: +0.85, text: 'Seberapa sering Anda merasa enggan memulai tugas baru karena cadangan energi mental terasa sudah menipis?' },
+  { id: 'EE_06', dim: 'Emotional Exhaustion', a: 2.12, b: +1.25, text: 'Seberapa sering Anda merasa ingin menarik diri dari interaksi sosial karena terlalu lelah berbicara atau merespons orang lain?' },
+  { id: 'EE_07', dim: 'Emotional Exhaustion', a: 1.96, b: +1.65, text: 'Seberapa sering Anda merasa jenuh secara mendalam terhadap rutinitas hingga kehilangan rasa peduli pada kualitas hasil kerja?' },
+
+  { id: 'CF_01', dim: 'Kelelahan Kognitif', a: 1.72, b: -1.45, text: 'Seberapa sering Anda membutuhkan waktu lebih lama dari biasanya untuk memahami informasi atau bacaan?' },
+  { id: 'CF_02', dim: 'Kelelahan Kognitif', a: 1.90, b: -0.85, text: 'Seberapa sering Anda merasa sulit mempertahankan fokus pada satu tugas tanpa pikiran melayang ke hal lain?' },
+  { id: 'CF_03', dim: 'Kelelahan Kognitif', a: 1.82, b: -0.25, text: 'Seberapa sering Anda mudah melupakan detail kecil yang baru saja Anda kerjakan atau rencanakan?' },
+  { id: 'CF_04', dim: 'Kelelahan Kognitif', a: 2.08, b: +0.30, text: 'Seberapa sering Anda merasa otak terasa "penuh" (brain fog) saat harus mengambil keputusan sederhana?' },
+  { id: 'CF_05', dim: 'Kelelahan Kognitif', a: 1.95, b: +0.75, text: 'Seberapa sering Anda harus membaca ulang kalimat atau instruksi berkali-kali untuk benar-benar memahaminya?' },
+  { id: 'CF_06', dim: 'Kelelahan Kognitif', a: 1.86, b: +1.15, text: 'Seberapa sering Anda melakukan kesalahan kecil yang tidak biasa akibat konsentrasi terpecah?' },
+  { id: 'CF_07', dim: 'Kelelahan Kognitif', a: 2.01, b: +1.55, text: 'Seberapa sering pikiran Anda terasa buntu total (mental block) saat menghadapi persoalan yang biasanya mudah diatasi?' },
+
+  { id: 'DA_01', dim: 'Distres Afektif', a: 1.76, b: -1.15, text: 'Seberapa sering Anda merasa tidur Anda tidak nyenyak karena terus memikirkan tanggung jawab esok hari?' },
+  { id: 'DA_02', dim: 'Distres Afektif', a: 1.84, b: -0.50, text: 'Dalam beberapa hari terakhir, seberapa sering Anda merasa gelisah, tegang, atau sulit merasa rileks meski sedang istirahat?' },
+  { id: 'DA_03', dim: 'Distres Afektif', a: 1.94, b: +0.05, text: 'Dalam beberapa hari terakhir, seberapa sering Anda kehilangan minat atau semangat pada hal yang biasanya Anda nikmati?' },
+  { id: 'DA_04', dim: 'Distres Afektif', a: 1.98, b: +0.65, text: 'Seberapa sering Anda merasa kewalahan, murung, atau mudah putus asa menghadapi tuntutan yang menumpuk?' },
+  { id: 'DA_05', dim: 'Distres Afektif', a: 2.06, b: +1.20, text: 'Seberapa sering Anda merasa tidak berdaya untuk mengubah rutinitas yang membuat Anda kelelahan?' },
+  { id: 'DA_06', dim: 'Distres Afektif', a: 1.92, b: +1.68, text: 'Seberapa sering muncul rasa hampa atau kelelahan batin yang sulit hilang meski Anda sudah mencoba beristirahat?' }
+];
+
+/* ==================== CLICKABLE KEYWORD CHIPS UNTUK CATATAN SINGKAT ==================== */
+const KEYWORD_RULES = [
+  { regex: /kurang tidur|begadang|insomnia|susah tidur|mengantuk/i, weight: 0.25 },
+  { regex: /deadline|lembur|numpuk|menumpuk|beban kerja/i, weight: 0.22 },
+  { regex: /sulit fokus|susah fokus|buyar|lupa/i, weight: 0.22 },
+  { regex: /cemas|gelisah|panik|overthinking|stres|tertekan/i, weight: 0.24 },
+  { regex: /lelah emosional|capek|lelah|burnout|kewalahan|jenuh/i, weight: 0.25 },
+  { regex: /pikiran penuh|brain fog|pusing|tegang/i, weight: 0.24 },
+  { regex: /lega|tenang|istirahat|membaik|semangat|senang/i, weight: -0.22 }
+];
+
+function syncKeywordsFromNoteText(text) {
+  const found = [];
+  KEYWORD_RULES.forEach(rule => {
+    if (rule.regex.test(text)) {
+      found.push({ weight: rule.weight });
+    }
+  });
+  state.context.detectedKeywords = found;
+
+  $$('#clickableKeywordsBox .kw-chip-btn').forEach(btn => {
+    const phrase = btn.dataset.phrase;
+    const isIncluded = text.toLowerCase().includes(phrase.toLowerCase());
+    btn.classList.toggle('active', isIncluded);
+  });
+}
+
+$$('#clickableKeywordsBox .kw-chip-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const textarea = $('#dailyNote');
+    const phrase = btn.dataset.phrase;
+    let current = textarea.value.trim();
+
+    if (current.toLowerCase().includes(phrase.toLowerCase())) {
+      const escaped = phrase.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      current = current
+        .replace(new RegExp(`(,\\s*)?${escaped}(\\s*,)?`, 'i'), '')
+        .replace(/^,\s*|,\s*$/g, '')
+        .trim();
+    } else {
+      current = current ? `${current}, ${phrase}` : phrase;
+    }
+
+    textarea.value = current;
+    state.context.note = current;
+    syncKeywordsFromNoteText(current);
+  });
+});
+
+$('#dailyNote').addEventListener('input', e => {
+  state.context.note = e.target.value;
+  syncKeywordsFromNoteText(e.target.value);
+});
+
+/* ==================== ATURAN CHECK-IN 1X PER HARI ==================== */
+function hasCheckedInToday() {
+  return state.checkedInDate === TODAY_KEY;
+}
+
+function syncCheckinLockUI() {
+  const locked = hasCheckedInToday();
+  $('#checkinLockedBanner').hidden = !locked;
+  $('#checkinFormBody').classList.toggle('is-locked', locked);
+  $('#dashCheckinShortcut').textContent = locked ? '✓ 1/1 Hari Ini' : '↻ Check-In';
+}
+
+$('#dashCheckinShortcut').addEventListener('click', () => {
+  if (hasCheckedInToday()) {
+    toast('Check-In hari ini sudah terisi (1x/hari). Gunakan Chat AI Nara untuk update kondisi!');
+  }
+  go('checkin');
+});
+
+/* ==================== INDIKATOR NORMAL PADA CHECK-IN ==================== */
+function updateCheckinIndicators() {
+  const sleep = state.context.sleep;
+  const sBadge = $('#sleepStatusBadge');
+  if (sleep < 7.0) {
+    sBadge.textContent = 'Kurang Tidur';
+    sBadge.className = 'pill ' + (sleep < 5.5 ? 'rd' : 'wn');
+  } else if (sleep <= 9.0) {
+    sBadge.textContent = 'Normal / Ideal';
+    sBadge.className = 'pill ok';
+  } else {
+    sBadge.textContent = 'Berlebih';
+    sBadge.className = 'pill wn';
+  }
+
+  const focus = state.context.focus;
+  const wBadge = $('#workStatusBadge');
+  if (focus < 6.0) {
+    wBadge.textContent = 'Ringan';
+    wBadge.className = 'pill';
+  } else if (focus <= 8.0) {
+    wBadge.textContent = 'Normal / Ideal';
+    wBadge.className = 'pill ok';
+  } else {
+    wBadge.textContent = 'Berlebih / Overwork';
+    wBadge.className = 'pill ' + (focus >= 10.0 ? 'rd' : 'wn');
+  }
+
+  const breaks = state.context.breaks;
+  const bBadge = $('#breakStatusBadge');
+  if (breaks < 4) {
+    bBadge.textContent = breaks <= 1 ? 'Sangat Kurang' : 'Kurang Jeda';
+    bBadge.className = 'pill ' + (breaks <= 1 ? 'rd' : 'wn');
+  } else if (breaks <= 6) {
+    bBadge.textContent = 'Normal / Ideal';
+    bBadge.className = 'pill ok';
+  } else {
+    bBadge.textContent = 'Sering / Tinggi';
+    bBadge.className = 'pill';
+  }
+}
+
+/* ==================== LOGIKA CAT-IRT ==================== */
+function computeInitialPrior() {
+  const { sleep, focus, breaks, load, detectedKeywords } = state.context;
+  let theta0 = 0.0;
+  theta0 += (7.5 - sleep) * 0.30;
+  theta0 += (focus - 7.5) * 0.15;
+  theta0 += (4 - breaks) * 0.13;
+  theta0 += (load - 3) * 0.26;
+  detectedKeywords.forEach(kw => {
+    theta0 += kw.weight;
+  });
+  return Math.max(-2.2, Math.min(2.2, Number(theta0.toFixed(2))));
+}
+
+function fisherInfo(theta, a, b) {
+  const p = 1 / (1 + Math.exp(-a * (theta - b)));
+  return a * a * p * (1 - p);
+}
+
+function selectNextIrtItem() {
+  const remaining = IRT_ITEM_BANK.filter(it => !state.irt.askedIds.includes(it.id));
+  let best = remaining[0];
+  let maxInfo = -1;
+  remaining.forEach(it => {
+    const info = fisherInfo(state.irt.theta, it.a, it.b);
+    if (info > maxInfo) {
+      maxInfo = info;
+      best = it;
+    }
+  });
+  state.irt.currentItem = best;
+  return { item: best, info: maxInfo };
+}
+
+function startIrtSession() {
+  if (state.irt.pendingCheckin) {
+    $('#btnIrtNext').textContent = I18N[currentLang].btnIrtRetrySave;
+    return;
+  }
+  state.irt.theta = computeInitialPrior();
+  state.irt.se = 0.85;
+  state.irt.step = 1;
+  state.irt.askedIds = [];
+  // IRT Engine Inspector tertutup (hidden) secara default
+  $('#irtInspectorContent').hidden = true;
+  $('#toggleIrtInspector').setAttribute('aria-expanded', 'false');
+  renderIrtStep();
+}
+
+function renderIrtStep() {
+  const { item, info } = selectNextIrtItem();
+  const precisionPct = Math.min(99, Math.max(48, Math.round((1 - state.irt.se) * 100 + 28)));
+
+  $('#irtStepLabel').textContent = `${I18N[currentLang].irtStepLabel} · ${state.irt.askedIds.length + 1}/${state.irt.maxSteps}`;
+  $('#irtAnswerHint').textContent = I18N[currentLang].irtAnswerHint;
+  $('#irtReductionBadge').textContent = currentLang === 'id'
+    ? `Presisi AI: ${precisionPct}%`
+    : `AI Precision: ${precisionPct}%`;
+  $('#irtBar').style.width = `${precisionPct}%`;
+  $('#irtDim').textContent = item.dim;
+  $('#irtQuestion').textContent = item.text;
+
+  // Inspector
+  $('#insTheta').textContent = (state.irt.theta >= 0 ? '+' : '') + state.irt.theta.toFixed(2);
+  $('#insSe').textContent = state.irt.se.toFixed(2);
+  $('#insItemId').textContent = item.id;
+  $('#insItemParam').textContent = `a=${item.a.toFixed(2)}, b=${item.b >= 0 ? '+' : ''}${item.b.toFixed(2)}`;
+  $('#insFisher').textContent = info.toFixed(2);
+
+  selectedIrtScore = null;
+  $$('#lk .opt').forEach(button => button.classList.remove('sel'));
+  $('#btnIrtNext').disabled = true;
+  $('#btnIrtNext').textContent = I18N[currentLang].btnIrtNext;
+}
+
+async function persistCompletedCheckin() {
+  const nextButton = $('#btnIrtNext');
+  nextButton.disabled = true;
+  nextButton.textContent = I18N[currentLang].btnIrtSaving;
+  try {
+    const saved = await apiRequest('/api/checkins', {
+      method: 'POST',
+      body: state.irt.pendingCheckin
+    });
+    upsertSavedCheckin(saved);
+    state.irt.pendingCheckin = null;
+    state.checkedInDate = TODAY_KEY;
+    syncCheckinLockUI();
+    toast('Kalibrasi AI selesai! Check-in hari ini berhasil tercatat.');
+    go('dash');
+  } catch (error) {
+    nextButton.textContent = I18N[currentLang].btnIrtRetrySave;
+    toast(`Check-In gagal disimpan: ${error.message}. Tekan "${I18N[currentLang].btnIrtRetrySave}" setelah koneksi pulih.`);
+  } finally {
+    nextButton.disabled = false;
+  }
+}
+
+async function submitIrtAnswer(score0to4) {
+  if (state.irt.pendingCheckin) {
+    await persistCompletedCheckin();
+    return;
+  }
+
+  const item = state.irt.currentItem;
+  if (!item) return;
+
+  state.irt.askedIds.push(item.id);
+  const y = score0to4 / 4;
+  const p = 1 / (1 + Math.exp(-item.a * (state.irt.theta - item.b)));
+  const info = fisherInfo(state.irt.theta, item.a, item.b);
+
+  const prevTheta = state.irt.theta;
+  const stepDelta = (item.a * (y - p)) / (info + 0.65);
+  state.irt.theta = Math.max(-2.5, Math.min(2.5, state.irt.theta + stepDelta));
+  const absDeltaTheta = Math.abs(state.irt.theta - prevTheta);
+
+  const totalInfo = 1 / (state.irt.se * state.irt.se) + info;
+  state.irt.se = Math.max(0.20, 1 / Math.sqrt(totalInfo));
+
+  const answeredCount = state.irt.askedIds.length;
+  const totalBank = state.irt.maxSteps;
+
+  const isConverged = answeredCount >= state.irt.minSteps &&
+    (state.irt.se <= state.irt.seThreshold || absDeltaTheta < 0.06);
+
+  if (isConverged || answeredCount >= totalBank) {
+    state.irt.completedCount = answeredCount;
+    runXgboostInference();
+
+    const checkin = {
+      checkin_date: TODAY_KEY,
+      sleep_hours: state.context.sleep,
+      focus_hours: state.context.focus,
+      micro_breaks: state.context.breaks,
+      task_load: state.context.load,
+      note_text: state.context.note,
+      irt_theta: state.irt.theta,
+      irt_se: state.irt.se,
+      burnout_score: state.scores.burnout,
+      depression_score: state.scores.depression,
+      cognitive_score: state.scores.cognitive
+    };
+    state.irt.pendingCheckin = checkin;
+    await persistCompletedCheckin();
+  } else {
+    state.irt.step += 1;
+    renderIrtStep();
+  }
+}
+
+/* ==================== LOGIKA PREDIKSI XGBOOST + SHAP + DICE ==================== */
+function runXgboostInference(extraDistressDelta = 0) {
+  const { sleep, focus, breaks, load, detectedKeywords } = state.context;
+  const thetaNorm = ((state.irt.theta + 2.5) / 5) * 100;
+
+  const sleepPenalty = Math.max(0, (7.5 - sleep) * 6.5);
+  const focusPenalty = Math.max(0, (focus - 7.5) * 3.8);
+  const breakPenalty = Math.max(0, (4 - breaks) * 2.5);
+  const loadPenalty = (load - 1) * 4.2;
+  const kwPenalty = detectedKeywords.reduce((acc, k) => acc + k.weight * 12, 0);
+
+  const rawBurnout = 0.45 * thetaNorm + sleepPenalty + focusPenalty + breakPenalty + loadPenalty + kwPenalty + extraDistressDelta;
+  const rawDep = 0.52 * thetaNorm + sleepPenalty * 0.65 + (load - 1) * 3.0 + kwPenalty * 1.1 + extraDistressDelta * 1.15;
+  const rawCog = 0.48 * thetaNorm + focusPenalty * 1.2 + sleepPenalty * 0.8 + breakPenalty * 1.1 + kwPenalty * 0.8 + extraDistressDelta * 0.7;
+
+  state.scores.burnout = Math.round(Math.max(12, Math.min(96, rawBurnout)));
+  state.scores.depression = Math.round(Math.max(10, Math.min(95, rawDep)));
+  state.scores.cognitive = Math.round(Math.max(14, Math.min(96, rawCog)));
+
+  const todayList = state.monthlyRecords[TODAY_KEY.slice(0, 7)] || [];
+  const todayIdx = todayList.findIndex(record => record.dateKey === TODAY_KEY || record.isToday);
+  if (todayIdx !== -1) {
+    todayList[todayIdx] = {
+      ...todayList[todayIdx],
+      burnout: state.scores.burnout,
+      dep: state.scores.depression,
+      cog: state.scores.cognitive,
+      sleep: state.context.sleep,
+      focus: state.context.focus,
+      breaks: state.context.breaks,
+      load: state.context.load,
+      theta: state.irt.theta
+    };
+  }
+}
+
+function getRiskMeta(score) {
+  if (score >= 70) return { label: 'Tinggi', cls: 'rd', color: 'var(--rd)' };
+  if (score >= 42) return { label: 'Sedang', cls: 'wn', color: 'var(--wn)' };
+  return { label: 'Rendah', cls: 'ok', color: 'var(--ok)' };
+}
+
+function getDepressionPreliminaryDiagnosis(depScore, burnoutScore) {
+  if (depScore >= 72) {
+    return {
+      tag: 'Perlu Evaluasi Lanjut',
+      cls: 'rd',
+      title: 'Indikasi Distres Depresif & Kelelahan Emosional Tinggi',
+      desc: 'Menunjukkan penurunan afek positif, kelelahan batin, dan beban emosional signifikan. Sangat disarankan berkonsultasi dengan psikolog/psikiater untuk asesmen klinis mendalam.'
+    };
+  }
+  if (depScore >= 45) {
+    return {
+      tag: 'Subklinis Ringan–Sedang',
+      cls: 'wn',
+      title: burnoutScore >= 65
+        ? 'Indikasi Distres Afektif Sekunder akibat Burnout Kerja/Belajar'
+        : 'Indikasi Episode Distres Afektif & Anhedonia Ringan–Sedang',
+      desc: 'Ditandai kejenuhan mental, penurunan semangat, dan ketegangan emosional ringan–sedang. Disarankan pemulihan tidur, jeda mikro teratur, dan pemantauan berkala.'
+    };
+  }
+  return {
+    tag: 'Dalam Batas Normal',
+    cls: 'ok',
+    title: 'Afek Stabil & Tidak Terindikasi Gejala Depresif Bermakna',
+    desc: 'Regulasi emosi dan minat harian berada dalam rentang sehat. Pertahankan pola tidur dan keseimbangan beban kognitif.'
+  };
+}
+
+function getSortedMonthlyRecords() {
+  const raw = [...(state.monthlyRecords[state.globalMonth] || [])];
+  if (state.globalSort === 'oldest') return raw;
+  if (state.globalSort === 'last7') return raw.slice(-7);
+  if (state.globalSort === 'last30') return raw;
+  return raw.reverse(); // 'latest'
+}
+
+/* 5 Faktor Inti SHAP (Tanpa Keyword Catatan) */
+function computeCoreFiveShapFactors(snap) {
+  const factors = [
+    {
+      name: currentLang === 'id' ? `Durasi Tidur (${snap.sleep.toFixed(1)} jam)` : `Sleep Duration (${snap.sleep.toFixed(1)} hrs)`,
+      desc: snap.sleep < 7
+        ? (currentLang === 'id' ? 'Di bawah batas normal 7.0–9.0 jam' : 'Below normal 7.0–9.0 hrs range')
+        : (currentLang === 'id' ? 'Dalam rentang ideal 7.0–9.0 jam' : 'Within ideal 7.0–9.0 hrs range'),
+      impact: Number(((7.5 - snap.sleep) * 6.4).toFixed(1))
+    },
+    {
+      name: currentLang === 'id'
+        ? `Skor Laten IRT (θ = ${snap.theta >= 0 ? '+' : ''}${snap.theta.toFixed(2)})`
+        : `IRT Latent Trait (θ = ${snap.theta >= 0 ? '+' : ''}${snap.theta.toFixed(2)})`,
+      desc: currentLang === 'id'
+        ? 'Estimasi tingkat keparahan gejala dari kalibrasi adaptif'
+        : 'Symptom severity estimate from adaptive psychometric calibration',
+      impact: Number(((snap.theta + 0.4) * 7.8).toFixed(1))
+    },
+    {
+      name: currentLang === 'id' ? `Kerja / Belajar Fokus (${snap.focus.toFixed(1)} jam)` : `Focused Work / Study (${snap.focus.toFixed(1)} hrs)`,
+      desc: snap.focus > 8
+        ? (currentLang === 'id' ? 'Melebihi batas normal 6.0–8.0 jam' : 'Exceeds normal 6.0–8.0 hrs range')
+        : (currentLang === 'id' ? 'Dalam rentang normal 6.0–8.0 jam' : 'Within normal 6.0–8.0 hrs range'),
+      impact: Number(((snap.focus - 7.0) * 4.2).toFixed(1))
+    },
+    {
+      name: currentLang === 'id' ? `Persepsi Beban Tugas (Skala ${snap.load}/5)` : `Perceived Task Load (Scale ${snap.load}/5)`,
+      desc: snap.load >= 4
+        ? (currentLang === 'id' ? 'Tuntutan kognitif terasa berat' : 'High perceived cognitive demand')
+        : (currentLang === 'id' ? 'Tuntutan tugas relatif terkendali' : 'Manageable task demand'),
+      impact: Number(((snap.load - 2.2) * 3.9).toFixed(1))
+    },
+    {
+      name: currentLang === 'id' ? `Jeda Istirahat Mikro (${snap.breaks}x / hari)` : `Micro-Breaks (${snap.breaks}x / day)`,
+      desc: snap.breaks < 4
+        ? (currentLang === 'id' ? 'Kurang dari normal 4–6x pemulihan mikro' : 'Below normal 4–6x micro-recovery breaks')
+        : (currentLang === 'id' ? 'Memenuhi frekuensi jeda sehat 4–6x' : 'Meets healthy 4–6x break frequency'),
+      impact: Number(((4.5 - snap.breaks) * 3.1).toFixed(1))
+    }
+  ];
+
+  factors.sort((a, b) => b.impact - a.impact);
+  return factors;
+}
+
+function updateDashboardUI() {
+  const records = getSortedMonthlyRecords();
+  const activeSnap = state.globalSort === 'oldest'
+    ? records[records.length - 1]
+    : records[0];
+  if (!activeSnap) return;
+
+  state.activeDashboardSnapshot = activeSnap;
+
+  const { burnout, dep, cog } = activeSnap;
+  const bMeta = getRiskMeta(burnout);
+  const dMeta = getRiskMeta(dep);
+  const cMeta = getRiskMeta(cog);
+
+  const monthNames = {
+    '2026-12': currentLang === 'id' ? 'Desember 2026' : 'December 2026',
+    '2026-11': 'November 2026',
+    '2026-10': currentLang === 'id' ? 'Oktober 2026' : 'October 2026'
+  };
+  const sortNames = I18N[currentLang].sortOptions;
+
+  $('#dashGreeting').textContent = currentLang === 'id'
+    ? `Halo ${state.user.nickname}, tampilan: ${monthNames[state.globalMonth]}`
+    : `Hi ${state.user.nickname}, viewing: ${monthNames[state.globalMonth]}`;
+  $('#lastUpdateBadge').textContent = `● ${activeSnap.fullDate} (${sortNames[state.globalSort]})`;
+
+  $('#cardBurnout').style.setProperty('--c', bMeta.color);
+  $('#badgeBurnout').textContent = bMeta.label;
+  $('#badgeBurnout').className = 'pill ' + bMeta.cls;
+  $('#numBurnout').textContent = burnout + '%';
+  $('#numBurnout').style.color = bMeta.color;
+  $('#subBurnout').textContent = `Snapshot: ${activeSnap.fullDate}`;
+  $('#barBurnout').style.width = burnout + '%';
+  $('#barBurnout').style.background = bMeta.color;
+
+  $('#cardDep').style.setProperty('--c', dMeta.color);
+  $('#badgeDep').textContent = dMeta.label;
+  $('#badgeDep').className = 'pill ' + dMeta.cls;
+  $('#numDep').textContent = dep + '%';
+  $('#numDep').style.color = dMeta.color;
+  $('#subDep').textContent = `Snapshot: ${activeSnap.fullDate}`;
+  $('#barDep').style.width = dep + '%';
+  $('#barDep').style.background = dMeta.color;
+
+  const diag = getDepressionPreliminaryDiagnosis(dep, burnout);
+  $('#depDiagTag').textContent = diag.tag;
+  $('#depDiagTag').className = 'pill ' + diag.cls;
+  $('#depDiagTitle').textContent = diag.title;
+  $('#depDiagDesc').textContent = diag.desc;
+
+  $('#cardCog').style.setProperty('--c', cMeta.color);
+  $('#badgeCog').textContent = cMeta.label;
+  $('#badgeCog').className = 'pill ' + cMeta.cls;
+  $('#numCog').textContent = cog + '%';
+  $('#numCog').style.color = cMeta.color;
+  $('#subCog').textContent = `Snapshot: ${activeSnap.fullDate}`;
+  $('#barCog').style.width = cog + '%';
+  $('#barCog').style.background = cMeta.color;
+
+  // Grafik Tren
+  const chronoRecords = [...(state.monthlyRecords[state.globalMonth] || [])];
+  $('#trendSubtitle').textContent = `${monthNames[state.globalMonth]} · ${sortNames[state.globalSort]}`;
+  const ch = $('#ch');
+  const chDays = $('#chDays');
+  ch.innerHTML = '';
+  chDays.innerHTML = '';
+
+  chronoRecords.forEach(rec => {
+    const isHighlighted = rec.fullDate === activeSnap.fullDate;
+    ch.insertAdjacentHTML('beforeend',
+      `<div><i style="background:var(--rd);height:${rec.burnout}%"></i><i style="background:var(--b);height:${rec.dep}%"></i></div>`
+    );
+    chDays.insertAdjacentHTML('beforeend',
+      isHighlighted
+        ? `<b style="color:var(--b)">${rec.label}</b>`
+        : `<span>${rec.label}</span>`
+    );
+  });
+
+  // Render 5 Faktor Inti SHAP
+  $('#shapSubtitle').textContent = currentLang === 'id'
+    ? `5 faktor utama pada ${activeSnap.fullDate}, diurutkan dari dampak paling besar`
+    : `Top 5 core factors on ${activeSnap.fullDate}, ranked by impact`;
+  const coreFactors = computeCoreFiveShapFactors(activeSnap);
+  const maxAbsImpact = Math.max(15, ...coreFactors.map(f => Math.abs(f.impact)));
+
+  $('#shapList').innerHTML = coreFactors.map((f, idx) => {
+    const isPositiveRisk = f.impact > 0;
+    const badgeCls = f.impact >= 10 ? 'rd' : (f.impact > 0 ? 'wn' : 'ok');
+    const barColor = f.impact >= 10 ? 'var(--rd)' : (f.impact > 0 ? 'var(--wn)' : 'var(--ok)');
+    const signStr = f.impact > 0 ? `+${f.impact.toFixed(1)}%` : `${f.impact.toFixed(1)}%`;
+    const widthPct = Math.min(96, Math.max(8, Math.round((Math.abs(f.impact) / maxAbsImpact) * 92)));
+    const rankCls = idx === 0 ? 'top1' : (idx === 1 ? 'top2' : '');
+
+    return `
+      <div class="shap-item">
+        <div class="row">
+          <div class="row" style="justify-content:flex-start;gap:8px;flex:1">
+            <span class="shap-rank ${rankCls}">#${idx + 1}</span>
+            <div>
+              <h3 style="font-size:13px">${f.name}</h3>
+              <p class="mu" style="font-size:11.5px">${f.desc} · ${isPositiveRisk ? (currentLang === 'id' ? 'Menaikkan risiko' : 'Increases risk') : (currentLang === 'id' ? 'Faktor protektif' : 'Protective factor')}</p>
+            </div>
+          </div>
+          <span class="pill ${badgeCls}" style="flex:none">${signStr}</span>
+        </div>
+        <div class="bar" style="margin-top:7px"><i style="width:${widthPct}%;background:${barColor}"></i></div>
+      </div>
+    `;
+  }).join('');
+
+  updateDiceSimulation();
+}
+
+$('#globalMonthFilter').addEventListener('change', e => {
+  state.globalMonth = e.target.value;
+  updateDashboardUI();
+  hideMascotBubble();
+});
+
+$('#globalSortFilter').addEventListener('change', e => {
+  state.globalSort = e.target.value;
+  updateDashboardUI();
+  hideMascotBubble();
+});
+
+/* ==================== SIMULASI COUNTERFACTUAL (DiCE) 3 MODE ==================== */
+const DICE_PRESETS = {
+  balanced: { name: 'Seimbang (Balanced)', sleep: 7.5, focus: 7.5, breaks: 5 },
+  recovery: { name: 'Pemulihan Cepat (Deep Recovery)', sleep: 8.5, focus: 6.0, breaks: 6 },
+  minimal:  { name: 'Perubahan Minimal (Minimal Effort)', sleep: 7.0, focus: 8.0, breaks: 4 }
+};
+
+function computeProjectedBurnout(targetSleep, targetFocus, targetBreaks) {
+  const snap = state.activeDashboardSnapshot || {
+    burnout: state.scores.burnout,
+    sleep: state.context.sleep,
+    focus: state.context.focus,
+    breaks: state.context.breaks
+  };
+  const sleepGain = Math.max(0, (targetSleep - snap.sleep) * 6.2);
+  const focusGain = Math.max(0, (snap.focus - targetFocus) * 3.6);
+  const breakGain = Math.max(0, (targetBreaks - snap.breaks) * 2.8);
+  const reduction = Math.min(56, Math.round(sleepGain + focusGain + breakGain));
+  const projected = Math.max(15, snap.burnout - reduction);
+  return { projected, reduction, baseline: snap.burnout };
+}
+
+function solveInverseDiCE(desiredPct) {
+  const snap = state.activeDashboardSnapshot || {
+    burnout: state.scores.burnout,
+    sleep: state.context.sleep,
+    focus: state.context.focus,
+    breaks: state.context.breaks
+  };
+  const current = snap.burnout;
+  const neededDrop = Math.max(0, current - desiredPct);
+  const ratio = Math.min(1, neededDrop / 45);
+
+  const recSleep = Math.min(9.0, Number((Math.max(snap.sleep, 7.0) + ratio * 1.8).toFixed(1)));
+  const recFocus = Math.max(5.5, Number((Math.min(snap.focus, 8.5) - ratio * 2.2).toFixed(1)));
+  const recBreaks = Math.min(8, Math.round(Math.max(snap.breaks, 4) + ratio * 3));
+
+  return { recSleep, recFocus, recBreaks, neededDrop, baseline: current };
+}
+
+function switchDiceMode(mode) {
+  state.dice.mode = mode;
+  $('#diceTabPreset').classList.toggle('on', mode === 'preset');
+  $('#diceTabManual').classList.toggle('on', mode === 'manual');
+  $('#diceTabTarget').classList.toggle('on', mode === 'target');
+
+  $('#dicePanelPreset').hidden = mode !== 'preset';
+  $('#dicePanelManual').hidden = mode !== 'manual';
+  $('#dicePanelTarget').hidden = mode !== 'target';
+
+  updateDiceSimulation();
+}
+
+function updateDiceSimulation() {
+  const snap = state.activeDashboardSnapshot || { burnout: state.scores.burnout };
+  const current = snap.burnout;
+  let projected = current;
+  let noteText = '';
+
+  if (state.dice.mode === 'preset') {
+    const p = DICE_PRESETS[state.dice.preset];
+    const res = computeProjectedBurnout(p.sleep, p.focus, p.breaks);
+    projected = res.projected;
+    noteText = `Skenario ${p.name}: Tidur ${p.sleep} jam, Fokus ${p.focus} jam, Jeda ${p.breaks}x → turun ${res.reduction}% dari skor periode terpilih (${current}%).`;
+  } else if (state.dice.mode === 'manual') {
+    const s = +$('#dsl').value;
+    const w = +$('#dwl').value;
+    const b = +$('#dbl').value;
+    $('#ds').textContent = s.toFixed(1) + ' jam';
+    $('#dw').textContent = w.toFixed(1) + ' jam';
+    $('#db').textContent = b + 'x / hari';
+
+    const res = computeProjectedBurnout(s, w, b);
+    projected = res.projected;
+    noteText = res.reduction > 0
+      ? `Turun ${res.reduction}% dari skor (${current}%) dengan tidur ${s.toFixed(1)} jam, fokus ${w.toFixed(1)} jam, dan ${b}x jeda mikro.`
+      : `Sesuaikan target tidur lebih lama atau jam fokus lebih singkat dari kondisi periode ini untuk melihat penurunan risiko.`;
+  } else {
+    const targetPct = +$('#targetPctSlider').value;
+    state.dice.targetPct = targetPct;
+    $('#targetPctVal').textContent = targetPct + '%';
+
+    const inv = solveInverseDiCE(targetPct);
+    projected = Math.min(current, targetPct);
+    $('#inverseRecipeText').innerHTML =
+      `Tidur <b>${inv.recSleep.toFixed(1)} jam</b> · Fokus maksimal <b>${inv.recFocus.toFixed(1)} jam</b> · Jeda mikro <b>${inv.recBreaks}x/hari</b>`;
+    noteText = `Target penurunan ${inv.neededDrop}% (dari ${current}% menjadi ${projected}%) tercapai dengan kombinasi perubahan di atas.`;
+  }
+
+  $('#ps').textContent = projected + '%';
+  const badge = $('#pb');
+  const meta = getRiskMeta(projected);
+  badge.textContent = meta.label;
+  badge.className = 'pill ' + meta.cls;
+  $('#pn').textContent = noteText;
+}
+
+$('#diceTabPreset').onclick = () => switchDiceMode('preset');
+$('#diceTabManual').onclick = () => switchDiceMode('manual');
+$('#diceTabTarget').onclick = () => switchDiceMode('target');
+
+$$('.preset-card').forEach(card => card.addEventListener('click', () => {
+  $$('.preset-card').forEach(c => c.classList.remove('sel'));
+  card.classList.add('sel');
+  state.dice.preset = card.dataset.preset;
+  updateDiceSimulation();
+}));
+
+$('#dsl').oninput = updateDiceSimulation;
+$('#dwl').oninput = updateDiceSimulation;
+$('#dbl').oninput = updateDiceSimulation;
+
+$('#targetPctSlider').oninput = e => {
+  const val = +e.target.value;
+  $$('#targetQuickChips .chip-btn').forEach(c => c.classList.toggle('sel', +c.dataset.tpct === val));
+  updateDiceSimulation();
+};
+
+$$('#targetQuickChips .chip-btn').forEach(chip => chip.addEventListener('click', () => {
+  const val = +chip.dataset.tpct;
+  $('#targetPctSlider').value = val;
+  $$('#targetQuickChips .chip-btn').forEach(c => c.classList.remove('sel'));
+  chip.classList.add('sel');
+  updateDiceSimulation();
+}));
+
+/* ==================== NAVIGATION & NAVBAR VISIBILITY ==================== */
+function updateNavVisibility(viewId) {
+  const showNav = state.isLoggedIn && ['dash', 'checkin', 'chat', 'settings', 'prof', 'security'].includes(viewId);
+  $('#nav').hidden = !showNav;
+
+  const showChatBar = state.isLoggedIn && viewId === 'chat';
+  $('#chatbarWrap').hidden = !showChatBar;
+
+  const showMascot = state.isLoggedIn && viewId === 'dash';
+  $('#floatingMascot').hidden = !showMascot;
+  if (!showMascot) hideMascotBubble();
+}
+
+function go(id) {
+  if (!state.isLoggedIn && !['home', 'auth'].includes(id)) {
+    toast('Silakan masuk atau daftar terlebih dahulu');
+    id = 'auth';
+  }
+  if (id === 'dash' && state.isLoggedIn &&
+      !Object.values(state.monthlyRecords).some(records => records.length > 0)) {
+    toast('Isi Check-In pertama untuk melihat dashboard.');
+    id = 'checkin';
+  }
+  const cur = $('.view.on');
+  const nx = document.getElementById(id);
+  if (!nx) return;
+
+  if (cur === nx) {
+    updateNavVisibility(id);
+    return;
+  }
+
+  gsap.to(cur, {
+    opacity: 0,
+    y: -10,
+    duration: rm ? 0 : 0.2,
+    onComplete: () => {
+      cur.classList.remove('on');
+      gsap.set(cur, { clearProps: 'all' });
+      nx.classList.add('on');
+
+      updateNavVisibility(id);
+      const settingsSection = ['settings', 'prof', 'security'].includes(id);
+      $$('#nav button').forEach(button => {
+        const selected = button.dataset.go === id ||
+          (settingsSection && button.dataset.go === 'settings');
+        button.classList.toggle('on', selected);
+      });
+
+      lenis ? lenis.scrollTo(0, { immediate: true }) : scrollTo(0, 0);
+
+      if (id === 'home') animateHomeEntry();
+      if (id === 'checkin') {
+        updateCheckinIndicators();
+        syncCheckinLockUI();
+      }
+      if (id === 'irt') startIrtSession();
+      if (id === 'dash') {
+        updateDashboardUI();
+        hideMascotBubble();
+      }
+      if (id === 'chat') {
+        setTimeout(() => {
+          const inp = $('#ci');
+          if (inp) inp.focus();
+        }, 120);
+      }
+    }
+  });
+}
+
+function animateHomeEntry() {
+  if (!rm) {
+    const p = $('#ecg');
+    if (p && p.getTotalLength) {
+      const l = p.getTotalLength();
+      gsap.fromTo(p, { strokeDasharray: l, strokeDashoffset: l }, { strokeDashoffset: 0, duration: 2.0, ease: 'power1.inOut' });
+    }
+  }
+}
+
+document.addEventListener('click', e => {
+  const g = e.target.closest('[data-go]');
+  if (g && g.tagName !== 'FORM' && !g.closest('form')) {
+    go(g.dataset.go);
+  }
+});
+
+$('#btnStartFromHome').addEventListener('click', () => {
+  if (state.isLoggedIn) {
+    go(hasCheckedInToday() ? 'dash' : 'checkin');
+  } else {
+    go('auth');
+  }
+});
+
+/* ==================== AUTHENTICATION LOGIC ==================== */
+const switchAuthTab = isLogin => {
+  $('#authTabs').hidden = false;
+  $('#t1').classList.toggle('on', isLogin);
+  $('#t2').classList.toggle('on', !isLogin);
+  $('#fin').hidden = !isLogin;
+  $('#fup').hidden = isLogin;
+  $('#fforgot').hidden = true;
+  gsap.from(isLogin ? '#fin' : '#fup', { opacity: 0, y: 12, duration: 0.35 });
+};
+$('#t1').onclick = () => switchAuthTab(true);
+$('#t2').onclick = () => switchAuthTab(false);
+
+$('#btnOpenForgot').addEventListener('click', () => {
+  $('#authTabs').hidden = true;
+  $('#fin').hidden = true;
+  $('#fup').hidden = true;
+  $('#fforgot').hidden = false;
+  $('#fpEmail').value = $('#e1').value.trim();
+  gsap.from('#fforgot', { opacity: 0, y: 12, duration: 0.35 });
+});
+
+$('#btnBackToLogin').addEventListener('click', () => switchAuthTab(true));
+
+$('#fforgot').addEventListener('submit', e => {
+  e.preventDefault();
+  void (async () => {
+    const submit = $('#btnPasswordResetSubmit');
+    submit.disabled = true;
+    try {
+      if (passwordRecoveryMode) {
+        const newPassword = $('#fpNewPass').value;
+        if (newPassword !== $('#fpConfirmPass').value) {
+          throw new Error('Konfirmasi kata sandi baru tidak cocok.');
+        }
+        await apiRequest('/api/auth/recovery/complete', {
+          method: 'POST',
+          body: { new_password: newPassword }
+        });
+        clearAuthSession();
+        passwordRecoveryMode = false;
+        history.replaceState(null, '', location.pathname + location.search);
+        $('#fpEmail').hidden = false;
+        $('#fpEmail').required = true;
+        $('#recoveryPasswordFields').hidden = true;
+        $('#fpNewPass').required = false;
+        $('#fpConfirmPass').required = false;
+        $('#passwordResetHelp').textContent = 'Masukkan email terdaftar untuk menerima tautan reset kata sandi.';
+        $('#btnPasswordResetSubmit').textContent = 'Kirim Tautan Reset';
+        $('#fforgot').reset();
+        switchAuthTab(true);
+        toast('Kata sandi berhasil diperbarui. Silakan masuk.');
+        return;
+      }
+
+      await apiRequest('/api/auth/password-reset', {
+        method: 'POST',
+        noAuth: true,
+        body: { email: $('#fpEmail').value.trim() }
+      });
+      toast('Jika email terdaftar, tautan reset akan dikirim.');
+    } catch (error) {
+      toast(`Reset kata sandi gagal: ${error.message}`);
+    } finally {
+      submit.disabled = false;
+    }
+  })();
+});
+
+function applyUserProfileToUI() {
+  const { fullName, nickname, email, role } = state.user;
+  const verificationStatus = $('#accountVerificationStatus');
+  const initials = fullName.split(' ').map(w => w[0]).slice(0, 2).join('').toUpperCase() || 'NR';
+  $('#welcomeTitle').textContent = `Halo, ${nickname}! Aku Nara.`;
+  $('#settingsName').textContent = nickname;
+  $('#settingsFullName').textContent = fullName;
+  $('#settingsRole').textContent = role;
+  $('#settingsInitial').textContent = initials;
+  $('#pa').value = fullName;
+  $('#pb2').value = nickname;
+  $('#securityEmailValue').textContent = email;
+  $('#pd').value = role;
+  verificationStatus.textContent = state.user.accountVerified
+    ? I18N[currentLang].profileVerified
+    : I18N[currentLang].profileNotVerified;
+  verificationStatus.className = state.user.accountVerified ? 'pill ok' : 'pill wn';
+  $('#btnVerifyAccount').hidden = state.user.accountVerified;
+  $('#chatWelcomeMsg').textContent = `Hai ${nickname}! Aku sudah melihat hasil asesmen harianmu. Kalau ada beban pikiran, rasa lelah, atau keluhan baru hari ini, ceritakan saja di sini supaya data dan skormu ter-update otomatis ya.`;
+}
+
+// Masuk -> Langsung ke Dashboard Utama
+$('#fin').addEventListener('submit', async e => {
+  e.preventDefault();
+  const email = $('#e1').value.trim();
+  const pass = $('#p1').value;
+  const submit = $('#btnLoginSubmit');
+  submit.disabled = true;
+  try {
+    const account = await apiRequest('/api/auth/login', {
+      method: 'POST',
+      noAuth: true,
+      body: { email, password: pass }
+    });
+    saveAuthSession(account);
+    applyAccountData(account);
+    toast(`Selamat datang kembali, ${state.user.nickname}!`);
+    go(account.checkins?.length ? 'dash' : 'checkin');
+  } catch (error) {
+    toast(`Gagal masuk: ${error.message}`);
+  } finally {
+    submit.disabled = false;
+  }
+});
+
+// Daftar -> Akun baru langsung ke Check-In
+$('#fup').addEventListener('submit', async e => {
+  e.preventDefault();
+  const submit = $('#btnRegSubmit');
+  submit.disabled = true;
+  try {
+    const account = await apiRequest('/api/auth/register', {
+      method: 'POST',
+      noAuth: true,
+      body: {
+        full_name: $('#r1').value.trim(),
+        nickname: $('#r2').value.trim(),
+        email: $('#r3').value.trim(),
+        password: $('#r4').value,
+        role_category: $('#r5').value || 'Lainnya'
+      }
+    });
+    if (account.email_confirmation_required) {
+      $('#e1').value = $('#r3').value.trim();
+      toast('Akun dibuat. Konfirmasi email dari Supabase sebelum masuk.');
+      switchAuthTab(true);
+      return;
+    }
+    saveAuthSession(account);
+    applyAccountData(account);
+    toast(`Akun berhasil dibuat! Silakan isi Check-In pertamamu, ${state.user.nickname}`);
+    go('checkin');
+  } catch (error) {
+    toast(`Gagal mendaftar: ${error.message}`);
+  } finally {
+    submit.disabled = false;
+  }
+});
+
+$('#btnLogout').addEventListener('click', () => {
+  clearAuthSession();
+  state.isLoggedIn = false;
+  state.checkedInDate = null;
+  $('#welcomeTitle').textContent = 'Halo! Aku Nara.';
+  toast('Anda telah keluar dari akun');
+  go('home');
+});
+
+/* ==================== CHECK-IN & IRT CONTROLS ==================== */
+$('#sl').oninput = e => {
+  state.context.sleep = +e.target.value;
+  $('#sv').textContent = state.context.sleep.toFixed(1) + ' jam';
+  updateCheckinIndicators();
+};
+$('#wk').oninput = e => {
+  state.context.focus = +e.target.value;
+  $('#wv').textContent = state.context.focus.toFixed(1) + ' jam';
+  updateCheckinIndicators();
+};
+const updateBreaks = d => {
+  state.context.breaks = Math.max(0, Math.min(15, state.context.breaks + d));
+  $('#bv').textContent = state.context.breaks + 'x';
+  updateCheckinIndicators();
+  gsap.fromTo('#bv', { scale: 1.4 }, { scale: 1, duration: 0.3 });
+};
+$('#bm').onclick = () => updateBreaks(-1);
+$('#bp').onclick = () => updateBreaks(1);
+
+$$('#ld button').forEach(b => b.addEventListener('click', () => {
+  $$('#ld button').forEach(x => x.classList.remove('sel'));
+  b.classList.add('sel');
+  state.context.load = +b.dataset.val;
+}));
+
+let selectedIrtScore = null;
+$$('#lk .opt').forEach(b => b.addEventListener('click', () => {
+  $$('#lk .opt').forEach(x => x.classList.remove('sel'));
+  b.classList.add('sel');
+  selectedIrtScore = +b.dataset.score;
+  $('#btnIrtNext').disabled = false;
+  $('#irtAnswerHint').textContent = I18N[currentLang].irtAnswerSelectedHint;
+}));
+
+$('#btnToIrt').addEventListener('click', () => {
+  if (hasCheckedInToday()) {
+    toast('Check-in hari ini sudah selesai (1x/hari). Silakan ke Chat AI Nara untuk update data!');
+    return;
+  }
+  state.context.note = $('#dailyNote').value.trim();
+  syncKeywordsFromNoteText(state.context.note);
+  go('irt');
+});
+
+$('#btnIrtBack').addEventListener('click', () => go('checkin'));
+$('#btnIrtNext').addEventListener('click', () => {
+  if (state.irt.pendingCheckin) {
+    void submitIrtAnswer(null);
+    return;
+  }
+  if (selectedIrtScore === null) {
+    toast('Pilih jawaban terlebih dahulu.');
+    return;
+  }
+  void submitIrtAnswer(selectedIrtScore);
+});
+
+/* ==================== DRAGGABLE & CONTEXT-AWARE MASCOT NARA ==================== */
+const mascotWrap = $('#floatingMascot');
+const mascotBubble = $('#mascotBubble');
+let mascotBubbleTimer = null;
+let isDragging = false;
+let dragMoved = false;
+let startX = 0, startY = 0, initialLeft = 0, initialTop = 0;
+
+function hideMascotBubble() {
+  clearTimeout(mascotBubbleTimer);
+  mascotBubble.classList.remove('visible');
+  $$('[data-sec]').forEach(el => el.classList.remove('active-sec'));
+}
+
+function showMascotCommentForSection(sec) {
+  if (!state.isLoggedIn) return;
+  const snap = state.activeDashboardSnapshot || {
+    burnout: state.scores.burnout,
+    dep: state.scores.depression,
+    cog: state.scores.cognitive,
+    sleep: state.context.sleep,
+    focus: state.context.focus,
+    fullDate: 'Hari Ini'
+  };
+  const nick = state.user.nickname;
+  let text = '';
+
+  $$('[data-sec]').forEach(el => el.classList.toggle('active-sec', el.dataset.sec === sec));
+
+  if (sec === 'burnout') {
+    text = snap.burnout >= 70
+      ? `<strong>Nara:</strong> Risiko burnout pada <b>${snap.fullDate}</b> berada di level tinggi (<strong>${snap.burnout}%</strong>). Klik aku kalau mau cerita atau update kondisimu!`
+      : `<strong>Nara:</strong> Risiko burnout pada <b>${snap.fullDate}</b> tercatat <strong>${snap.burnout}%</strong>. Terus jaga ritme istirahatmu ya, ${nick}!`;
+  } else if (sec === 'depression') {
+    text = `<strong>Nara:</strong> Indikasi distres afektifmu <strong>${snap.dep}%</strong>. Ingat ya, ini adalah skrining awal—kalau butuh ruang cerita, klik aku kapan saja.`;
+  } else if (sec === 'cognitive') {
+    text = `<strong>Nara:</strong> Kelelahan kognitifmu di angka <strong>${snap.cog}%</strong> dengan durasi fokus <b>${snap.focus.toFixed(1)} jam</b>. Jeda singkat sangat membantu kejernihan pikiran.`;
+  } else if (sec === 'trend') {
+    text = `<strong>Nara:</strong> Kamu sedang melihat grafik tren <b>${$('#globalMonthFilter').selectedOptions[0].text}</b>. Gunakan filter di atas untuk membandingkan periode lainnya!`;
+  } else if (sec === 'shap') {
+    const topFactor = computeCoreFiveShapFactors(snap)[0];
+    text = `<strong>Nara:</strong> Dari 5 faktor utama yang diukur, pendorong risiko terbesar saat ini adalah <b>${topFactor.name}</b> (${topFactor.impact > 0 ? '+' : ''}${topFactor.impact}%).`;
+  } else if (sec === 'dice') {
+    text = `<strong>Nara:</strong> Kamu bisa mencoba rekomendasi Seimbang, geser custom, atau langsung tentukan Target % untuk melihat langkah pemulihan minimal.`;
+  }
+
+  if (!text) return;
+  mascotBubble.innerHTML = text;
+  mascotBubble.classList.add('visible');
+
+  clearTimeout(mascotBubbleTimer);
+  mascotBubbleTimer = setTimeout(() => {
+    hideMascotBubble();
+  }, 4000);
+}
+
+$$('[data-sec]').forEach(el => {
+  el.addEventListener('click', () => {
+    showMascotCommentForSection(el.dataset.sec);
+  });
+});
+
+function setMascotDraggingVisual(dragging) {
+  mascotWrap.classList.toggle('dragging', dragging);
+  $('#eyesNormal').style.display = dragging ? 'none' : 'block';
+  $('#eyesDrag').style.display = dragging ? 'block' : 'none';
+  $('#mouthNormal').style.display = dragging ? 'none' : 'block';
+  $('#mouthDrag').style.display = dragging ? 'block' : 'none';
+}
+
+mascotWrap.addEventListener('pointerdown', e => {
+  isDragging = true;
+  dragMoved = false;
+  const rect = mascotWrap.getBoundingClientRect();
+  startX = e.clientX;
+  startY = e.clientY;
+  initialLeft = rect.left;
+  initialTop = rect.top;
+
+  mascotWrap.style.right = 'auto';
+  mascotWrap.style.bottom = 'auto';
+  mascotWrap.style.left = initialLeft + 'px';
+  mascotWrap.style.top = initialTop + 'px';
+
+  mascotWrap.setPointerCapture(e.pointerId);
+  setMascotDraggingVisual(true);
+});
+
+mascotWrap.addEventListener('pointermove', e => {
+  if (!isDragging) return;
+  const dx = e.clientX - startX;
+  const dy = e.clientY - startY;
+  if (Math.abs(dx) > 5 || Math.abs(dy) > 5) {
+    dragMoved = true;
+    hideMascotBubble();
+  }
+
+  const maxX = window.innerWidth - mascotWrap.offsetWidth - 8;
+  const maxY = window.innerHeight - mascotWrap.offsetHeight - 85;
+  const nextLeft = Math.max(8, Math.min(maxX, initialLeft + dx));
+  const nextTop = Math.max(12, Math.min(maxY, initialTop + dy));
+
+  mascotWrap.style.left = nextLeft + 'px';
+  mascotWrap.style.top = nextTop + 'px';
+});
+
+mascotWrap.addEventListener('pointerup', e => {
+  if (!isDragging) return;
+  isDragging = false;
+  mascotWrap.releasePointerCapture(e.pointerId);
+  setMascotDraggingVisual(false);
+
+  if (!dragMoved) {
+    hideMascotBubble();
+    go('chat');
+  } else {
+    hideMascotBubble();
+  }
+});
+
+/* ==================== REAL-TIME CLOSED-LOOP AI CHAT ==================== */
+let notifTimer = null;
+function showMicroNotif(msg) {
+  const el = $('#chatMicroNotif');
+  if (!el) return;
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(notifTimer);
+  notifTimer = setTimeout(() => el.classList.remove('show'), 4200);
+}
+
+function escapeHtml(str) {
+  return str
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+}
+
+function addChatBubble(role, content, isHtml = false) {
+  const container = $('#cm');
+  if (!container) return null;
+  const d = document.createElement('div');
+  d.className = 'msg ' + role;
+  if (isHtml) {
+    d.innerHTML = content;
+  } else {
+    d.textContent = content;
+  }
+  container.appendChild(d);
+  if (!rm && window.gsap) {
+    gsap.from(d, { y: 12, opacity: 0, duration: 0.3 });
+  }
+  setTimeout(() => {
+    window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+  }, 40);
+  return d;
+}
+
+function generateValidatedClosedLoopResponse(userMsg) {
+  const lower = userMsg.toLowerCase();
+  let distressDelta = 0;
+  let validation = '';
+  let solution = '';
+
+  KEYWORD_RULES.forEach(rule => {
+    if (rule.regex.test(userMsg)) {
+      state.context.detectedKeywords.push({ weight: rule.weight });
+    }
+  });
+
+  const isHighDistress = /capek|lelah|burnout|stres|pusing|lembur|numpuk|menumpuk|nangis|sedih|hampa|susah tidur|insomnia|kewalahan|tertekan|cemas|gelisah|pikiran penuh/.test(lower);
+  const isPositive = /lega|membaik|tenang|udah tidur|istirahat|senang|lumayan|alhamdulillah/.test(lower);
+
+  if (isHighDistress) {
+    distressDelta = 4.5;
+    state.irt.theta = Math.min(2.5, state.irt.theta + 0.22);
+    validation = `Wajar banget kamu merasa kewalahan dan terkuras seperti itu, ${state.user.nickname}. Ketika beban tugas menumpuk bersamaan dengan waktu istirahat yang kurang, respons lelah secara fisik maupun mental itu sangat manusiawi—kamu nggak perlu menyalahkan diri sendiri.`;
+    solution = `Untuk menurunkan beban kognitifmu perlahan, coba ambil jeda 10 menit jauh dari layar sekarang, tarik napas perlahan selama 4 detik lalu hembuskan 6 detik, dan usahakan tidur lebih awal malam ini menuju ${(Math.min(8.5, state.context.sleep + 1.5)).toFixed(1)} jam.`;
+  } else if (isPositive) {
+    distressDelta = -5.0;
+    state.irt.theta = Math.max(-2.5, state.irt.theta - 0.25);
+    validation = `Senang banget mendengarnya, ${state.user.nickname}! Mengakui kemajuan kecil dan memberi ruang buat diri sendiri bernapas itu langkah yang sangat positif.`;
+    solution = `Pertahankan ritme jeda mikro 4–6x di sela aktivitasmu hari ini agar energi fokusmu tetap stabil hingga malam nanti.`;
+  } else {
+    distressDelta = 1.5;
+    state.irt.theta = Math.min(2.5, state.irt.theta + 0.08);
+    validation = `Terima kasih sudah mau berbagi cerita dan menuliskan apa yang sedang kamu rasakan hari ini, ${state.user.nickname}.`;
+    solution = `Coba pecah hal yang sedang kamu pikirkan menjadi satu langkah paling kecil yang bisa diselesaikan dalam 20 menit ke depan, lalu beri jeda istirahat singkat setelahnya.`;
+  }
+
+  state.globalMonth = TODAY_KEY.slice(0, 7);
+  state.globalSort = 'latest';
+  $('#globalMonthFilter').value = '2026-12';
+  $('#globalSortFilter').value = 'latest';
+
+  runXgboostInference(distressDelta);
+
+  showMicroNotif(`● Data diperbarui otomatis: Burnout ${state.scores.burnout}% · Afektif ${state.scores.depression}%`);
+
+  return `${validation}\n\n${solution}`;
+}
+
+function handleSendChatMessage(customText = null) {
+  const input = $('#ci');
+  const rawText = customText !== null ? customText : (input ? input.value : '');
+  const trimmed = rawText.trim();
+  if (!trimmed) return;
+
+  if (customText === null && input) {
+    input.value = '';
+  }
+
+  addChatBubble('me', trimmed, false);
+  const typingBubble = addChatBubble('ai', '<span class="mu">Nara sedang memahami ceritamu…</span>', true);
+
+  setTimeout(async () => {
+    const replyText = generateValidatedClosedLoopResponse(trimmed);
+    if (typingBubble) {
+      typingBubble.innerHTML = replyText.split('\n\n').map(escapeHtml).join('<br><br>');
+      window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+    }
+    try {
+      const result = await apiRequest('/api/chat/messages', {
+        method: 'POST',
+        body: {
+          user_message: trimmed,
+          assistant_message: replyText,
+          updated_burnout: state.scores.burnout,
+          updated_depression: state.scores.depression,
+          updated_cognitive: state.scores.cognitive,
+          updated_theta: state.irt.theta,
+          checkin_date: hasCheckedInToday() ? TODAY_KEY : null
+        }
+      });
+      if (result.checkin) {
+        upsertSavedCheckin(result.checkin);
+        showMicroNotif('✓ Pesan dan skor check-in hari ini tersimpan ke database');
+      } else {
+        showMicroNotif('✓ Riwayat chat tersimpan ke database');
+      }
+    } catch (error) {
+      showMicroNotif(`Penyimpanan gagal: ${error.message}`);
+    }
+  }, 600);
+}
+
+$('#chatForm').addEventListener('submit', e => {
+  e.preventDefault();
+  handleSendChatMessage();
+});
+
+$$('#chatQuickPrompts .chat-qp-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    handleSendChatMessage(btn.dataset.qmsg);
+  });
+});
+
+/* ==================== PROFILE & UPDATE PASSWORD ==================== */
+$('#btnSettingsProfile').addEventListener('click', () => go('prof'));
+$('#btnSettingsSecurity').addEventListener('click', () => go('security'));
+
+$('#btnOpenEmailVerification').addEventListener('click', () => {
+  const panel = $('#emailVerificationPanel');
+  const expanded = panel.hidden;
+  panel.hidden = !expanded;
+  $('#btnOpenEmailVerification').setAttribute('aria-expanded', String(expanded));
+  if (expanded) {
+    $('#passUpdateForm').hidden = true;
+    $('#btnOpenPasswordSettings').setAttribute('aria-expanded', 'false');
+  }
+});
+
+$('#btnOpenPasswordSettings').addEventListener('click', () => {
+  const panel = $('#passUpdateForm');
+  const expanded = panel.hidden;
+  panel.hidden = !expanded;
+  $('#btnOpenPasswordSettings').setAttribute('aria-expanded', String(expanded));
+  if (expanded) {
+    $('#emailVerificationPanel').hidden = true;
+    $('#btnOpenEmailVerification').setAttribute('aria-expanded', 'false');
+  }
+});
+
+$('#pf').addEventListener('submit', async e => {
+  e.preventDefault();
+  try {
+    const profile = await apiRequest('/api/profile', {
+      method: 'PATCH',
+      body: {
+        full_name: $('#pa').value.trim(),
+        nickname: $('#pb2').value.trim(),
+        role_category: $('#pd').value
+      }
+    });
+    state.user.fullName = profile.full_name;
+    state.user.nickname = profile.nickname;
+    state.user.role = profile.role_category;
+    applyUserProfileToUI();
+    toast('Perubahan identitas berhasil disimpan');
+  } catch (error) {
+    toast(`Profil gagal disimpan: ${error.message}`);
+  }
+});
+
+$('#btnVerifyAccount').addEventListener('click', async () => {
+  const button = $('#btnVerifyAccount');
+  button.disabled = true;
+  try {
+    const result = await apiRequest('/api/profile/verify', { method: 'POST' });
+    state.user.accountVerified = Boolean(result.account_verified);
+    applyUserProfileToUI();
+    toast(I18N[currentLang].accountVerifiedToast);
+  } catch (error) {
+    toast(`${I18N[currentLang].accountVerificationError}${error.message}`);
+  } finally {
+    if (!state.user.accountVerified) button.disabled = false;
+  }
+});
+
+$$('[data-password-toggle]').forEach(button => {
+  button.addEventListener('click', () => {
+    const input = document.getElementById(button.dataset.passwordToggle);
+    const visible = input.type === 'password';
+    input.type = visible ? 'text' : 'password';
+    button.textContent = visible ? I18N[currentLang].hidePassword : I18N[currentLang].showPassword;
+    button.setAttribute('aria-label', button.textContent);
+  });
+});
+
+$('#btnOpenDeleteAccount').addEventListener('click', () => {
+  $('#deleteConfirmInput').value = '';
+  $('#btnConfirmDeleteAccount').disabled = true;
+  $('#deleteAccountDialog').showModal();
+  $('#deleteConfirmInput').focus();
+});
+
+$('#btnCancelDeleteAccount').addEventListener('click', () => {
+  $('#deleteAccountDialog').close();
+});
+
+$('#deleteConfirmInput').addEventListener('input', () => {
+  const phrase = I18N[currentLang].deletePhrase;
+  $('#btnConfirmDeleteAccount').disabled =
+    $('#deleteConfirmInput').value.trim().toUpperCase() !== phrase;
+});
+
+$('#deleteAccountForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const dialog = $('#deleteAccountDialog');
+  const input = $('#deleteConfirmInput');
+  const submit = $('#btnConfirmDeleteAccount');
+  if (input.value.trim().toUpperCase() !== I18N[currentLang].deletePhrase) return;
+
+  submit.disabled = true;
+  try {
+    await apiRequest('/api/auth/account', { method: 'DELETE' });
+    dialog.close();
+    clearAuthSession();
+    state.isLoggedIn = false;
+    state.checkedInDate = null;
+    state.user.accountVerified = false;
+    go('home');
+    toast(I18N[currentLang].deleteSuccess);
+  } catch (error) {
+    toast(`${I18N[currentLang].deleteError}${error.message}`);
+  } finally {
+    if (dialog.open) {
+      submit.disabled = input.value.trim().toUpperCase() !== I18N[currentLang].deletePhrase;
+    }
+  }
+});
+
+$('#passUpdateForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const oldPassword = $('#oldPassInput').value;
+  const newPassword = $('#newPassInput').value;
+  const submit = $('#btnUpdatePass');
+  if (newPassword !== $('#confirmNewPassInput').value) {
+    toast(I18N[currentLang].passwordMismatch);
+    return;
+  }
+  if (newPassword === oldPassword) {
+    toast(I18N[currentLang].passwordSame);
+    return;
+  }
+  submit.disabled = true;
+  try {
+    await apiRequest('/api/auth/change-password', {
+      method: 'POST',
+      body: { old_password: oldPassword, new_password: newPassword }
+    });
+    $('#passUpdateForm').reset();
+    $$('[data-password-toggle]').forEach(button => {
+      document.getElementById(button.dataset.passwordToggle).type = 'password';
+      button.textContent = I18N[currentLang].showPassword;
+      button.setAttribute('aria-label', button.textContent);
+    });
+    toast(I18N[currentLang].passwordUpdated);
+  } catch (error) {
+    toast(`${I18N[currentLang].passwordUpdateError}${error.message}`);
+  } finally {
+    submit.disabled = false;
+  }
+});
+
+// Inisialisasi awal
+applyLanguage('id');
+updateNavVisibility('home');
+updateCheckinIndicators();
+syncCheckinLockUI();
+animateHomeEntry();
+restoreAuthSession();
+</script>
+</body>
+</html>
