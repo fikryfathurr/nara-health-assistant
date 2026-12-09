@@ -22,6 +22,11 @@ class FakeQuery:
         self.client.inserted.append(row)
         return self
 
+    def update(self, values):
+        for row in self.client.inserted:
+            row.update(values)
+        return self
+
     def execute(self):
         rows = self.client.inserted
         return SimpleNamespace(data=rows)
@@ -41,7 +46,7 @@ class UserProfileTests(unittest.TestCase):
         auth_user = SimpleNamespace(
             id="auth-user-id",
             email="new@example.com",
-            user_metadata={"full_name": "New User", "nickname": "New"},
+            user_metadata={"full_name": "New User", "nickname": "New", "username": "new_user"},
             app_metadata={},
         )
 
@@ -51,4 +56,29 @@ class UserProfileTests(unittest.TestCase):
         self.assertEqual(profile["id"], "auth-user-id")
         self.assertEqual(profile["email"], "new@example.com")
         self.assertEqual(profile["nickname"], "New")
+        self.assertEqual(profile["username"], "new_user")
         self.assertFalse(profile["account_verified"])
+
+    def test_confirms_pending_email_after_supabase_confirmation(self):
+        client = FakeClient()
+        client.inserted.append({
+            "id": "auth-user-id",
+            "email": "old@example.com",
+            "pending_email": "new@example.com",
+            "email_verified_at": None,
+        })
+        auth_user = SimpleNamespace(
+            id="auth-user-id",
+            email="new@example.com",
+            new_email=None,
+            user_metadata={},
+            app_metadata={},
+        )
+
+        with patch("app.supabase_service.get_database_client", return_value=client):
+            profile = user_profile(auth_user)
+
+        self.assertEqual(profile["email"], "new@example.com")
+        self.assertIsNone(profile["pending_email"])
+        self.assertIsNotNone(profile["email_verified_at"])
+        self.assertTrue(profile["account_verified"])

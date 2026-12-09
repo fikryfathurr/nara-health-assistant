@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="nara-api-base-url" content="">
 <title>NARA – Asisten Kesehatan Kognitif</title>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
@@ -39,7 +40,23 @@ html.dark{
   --rdl:#431c22;
 }
 *{box-sizing:border-box;margin:0}
-html{scroll-padding-top:env(safe-area-inset-top,0)}
+html{
+  scroll-padding-top:env(safe-area-inset-top,0);
+  scrollbar-width:thin;
+  scrollbar-color:color-mix(in srgb,var(--mu) 48%,transparent) transparent;
+}
+*::-webkit-scrollbar{width:9px;height:9px}
+*::-webkit-scrollbar-track,*::-webkit-scrollbar-corner{background:transparent}
+*::-webkit-scrollbar-thumb{
+  border:2px solid transparent;border-radius:999px;
+  background:color-mix(in srgb,var(--mu) 48%,transparent);
+  background-clip:padding-box;
+}
+*::-webkit-scrollbar-thumb:hover{
+  background:color-mix(in srgb,var(--b) 68%,var(--mu));
+  background-clip:padding-box;
+}
+*::-webkit-scrollbar-button{display:none;width:0;height:0}
 body{
   background:var(--bg);
   color:var(--tx);
@@ -65,6 +82,32 @@ p.mu,.mu{color:var(--mu);font-size:13px}
   transition:border-color .2s, box-shadow .2s, background .25s;
 }
 .card.active-sec{border-color:var(--b);box-shadow:0 8px 24px -10px rgba(21,115,230,.5)}
+.settings-summary{cursor:pointer}
+.settings-summary-info{
+  flex:1;min-width:0;padding:0;border:0;background:transparent;color:var(--tx);
+  font:inherit;text-align:left;cursor:pointer;
+}
+.profile-avatar-button{
+  position:relative;display:grid;place-items:center;flex:none;width:90px;height:90px;
+  padding:0;border:0;border-radius:50%;overflow:hidden;background:var(--b);color:#fff;cursor:pointer;
+}
+.profile-avatar-button .logo{width:100%;height:100%;border-radius:50%;background:var(--b);color:#fff;font-size:30px}
+.profile-avatar-button img{width:100%;height:100%;object-fit:cover}
+.profile-avatar-button [hidden]{display:none!important}
+.profile-avatar-editor{display:grid;justify-items:center;gap:8px;margin-bottom:12px}
+.category-picker{position:relative}
+.category-options{
+  position:absolute;z-index:15;top:calc(100% + 5px);left:0;right:0;max-height:210px;
+  overflow-y:auto;padding:5px;border:1px solid var(--ln);border-radius:12px;
+  background:var(--card);box-shadow:0 10px 24px rgba(0,0,0,.2)
+}
+.category-options[hidden]{display:none!important}
+.category-options[data-placement="above"]{top:auto;bottom:calc(100% + 5px)}
+.category-option{
+  display:block;width:100%;padding:10px 12px;border:0;border-radius:8px;
+  background:transparent;color:var(--tx);font:inherit;text-align:left;cursor:pointer
+}
+.category-option:hover,.category-option:focus-visible{background:var(--bl);color:var(--bd)}
 .setting-card{
   display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;
   color:var(--tx);font:inherit;text-align:left;cursor:pointer;
@@ -85,10 +128,30 @@ p.mu,.mu{color:var(--mu);font-size:13px}
 .password-field{display:flex;align-items:center;gap:8px}
 .password-field input{flex:1;min-width:0}
 .password-toggle{
-  min-height:44px;padding:0 12px;border:1px solid var(--ln);border-radius:12px;
-  background:var(--card);color:var(--b);font-size:12px;font-weight:600;font-family:inherit;cursor:pointer;
+  display:grid;place-items:center;flex:none;width:44px;height:44px;padding:0;
+  border:1px solid var(--ln);border-radius:12px;background:var(--card);
+  color:var(--b);cursor:pointer;
 }
+.password-toggle svg{width:20px;height:20px}
+.password-eye-slash{opacity:0;transition:opacity .15s}
+.password-toggle.is-visible .password-eye-slash{opacity:1}
+.username-status{min-height:18px;margin-top:5px;font-size:11px}
+.username-status[data-state="checking"]{color:var(--mu)}
+.username-status[data-state="available"]{color:var(--ok);font-weight:700}
+.username-status[data-state="unavailable"],.username-status[data-state="invalid"],.username-status[data-state="error"]{color:var(--rd)}
 .danger-zone{border-color:var(--rd)}
+.deletion-countdown{
+  margin-top:12px;padding:12px;border:1px solid var(--ln);border-radius:14px;
+  background:linear-gradient(135deg,var(--card),color-mix(in srgb,var(--rdl) 44%,var(--card)));
+}
+.deletion-countdown-title{font-size:11px;font-weight:700;color:var(--mu);margin-bottom:8px}
+.deletion-countdown-units{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+.deletion-countdown-units>div{
+  min-width:0;padding:8px 4px;border:1px solid var(--ln);border-radius:10px;
+  background:var(--card);text-align:center;
+}
+.deletion-countdown-units strong{display:block;color:var(--rd);font-size:18px;line-height:1.2;font-variant-numeric:tabular-nums}
+.deletion-countdown-units span{display:block;margin-top:3px;color:var(--mu);font-size:10px;font-weight:700}
 .confirm-dialog{
   width:min(440px,calc(100vw - 32px));margin:auto;padding:22px;border:1px solid var(--ln);
   border-radius:20px;background:var(--card);color:var(--tx);box-shadow:0 24px 80px rgba(0,0,0,.24);
@@ -109,10 +172,13 @@ p.mu,.mu{color:var(--mu);font-size:13px}
 .pill.wn{background:var(--wnl);color:var(--wn)}
 .pill.rd{background:var(--rdl);color:var(--rd)}
 label.f{display:block;font-size:12px;font-weight:600;margin:12px 0 6px}
-input[type=text],input[type=email],input[type=password],select,textarea{
+input[type=text],input[type=email],input[type=password],input[type=tel],input[type=number],select,textarea{
   width:100%;padding:12px 14px;border:1.5px solid var(--ln);border-radius:12px;
   background:var(--card);color:var(--tx);font:inherit;
 }
+input[type=number]{appearance:textfield;-moz-appearance:textfield}
+input[type=number]::-webkit-inner-spin-button,
+input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
 input:focus,select:focus,textarea:focus,button:focus-visible{
   outline:3px solid color-mix(in srgb,var(--b) 35%,transparent);border-color:var(--b);
 }
@@ -190,12 +256,17 @@ input[type=range]{width:100%;accent-color:var(--b);height:28px;cursor:pointer}
 .score{position:relative;overflow:hidden;padding-left:20px;cursor:pointer}
 .score:before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--c)}
 .chart{
-  display:grid;grid-template-columns:repeat(7,1fr);gap:8px;height:150px;
+  display:grid;grid-template-columns:repeat(var(--chart-count,7),minmax(0,1fr));
+  gap:clamp(1px,.6vw,8px);height:150px;
   align-items:end;border-bottom:1px solid var(--ln);padding-bottom:6px;
 }
-.chart div{display:flex;gap:3px;align-items:end;justify-content:center;height:100%}
-.chart i{width:9px;border-radius:5px 5px 0 0;display:block;height:0;transition:height .4s ease}
-.days{display:grid;grid-template-columns:repeat(7,1fr);text-align:center;font-size:10.5px;color:var(--mu);margin-top:6px}
+.chart div{display:flex;gap:1px;align-items:end;justify-content:center;height:100%;min-width:0}
+.chart i{width:min(9px,100%);border-radius:5px 5px 0 0;display:block;height:0;transition:height .4s ease}
+.days{
+  display:grid;grid-template-columns:repeat(var(--chart-count,7),minmax(0,1fr));
+  text-align:center;font-size:10.5px;color:var(--mu);margin-top:6px;overflow:hidden;
+}
+.days>*{overflow:hidden;text-overflow:clip;white-space:nowrap;min-width:0}
 .row{display:flex;justify-content:space-between;align-items:center;gap:8px}
 
 /* Global Filter Bar di Dashboard */
@@ -205,12 +276,72 @@ input[type=range]{width:100%;accent-color:var(--b);height:28px;cursor:pointer}
   border-radius:16px;padding:12px;
   box-shadow:0 6px 20px -12px rgba(21,115,230,.3);
 }
+.filter-bar>div{min-width:0}
 .filter-bar label{
   display:block;font-size:11px;font-weight:700;color:var(--mu);margin-bottom:4px;
 }
 .filter-bar select{
+  width:100%;min-width:0;min-height:44px;
   padding:9px 10px;font-size:12.5px;font-weight:600;border-radius:10px;
 }
+.date-picker{position:relative}
+.date-picker-trigger{
+  display:flex;align-items:center;gap:9px;width:100%;min-width:0;min-height:44px;
+  padding:9px 11px;border:1.5px solid var(--ln);border-radius:11px;
+  background:linear-gradient(135deg,var(--card),color-mix(in srgb,var(--bl) 55%,var(--card)));
+  color:var(--tx);font-size:12.5px;font-weight:600;font-family:inherit;text-align:left;
+  cursor:pointer;transition:border-color .18s,box-shadow .18s,transform .18s;
+}
+.date-picker-trigger:hover{border-color:var(--b);transform:translateY(-1px)}
+.date-picker-trigger:focus-visible,.date-picker-nav:focus-visible,.date-picker-day:focus-visible,
+.date-picker-footer button:focus-visible{
+  outline:3px solid color-mix(in srgb,var(--b) 28%,transparent);
+  border-color:var(--b);box-shadow:0 0 0 3px color-mix(in srgb,var(--b) 12%,transparent);
+}
+.date-picker-trigger>svg{width:17px;height:17px;flex:none;color:var(--b)}
+.date-picker-trigger #datePickerValue{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.date-picker-trigger .date-picker-chevron{width:14px;height:14px;margin-left:auto;color:var(--mu)}
+.date-picker-panel{
+  position:absolute;z-index:45;top:calc(100% + 9px);right:0;width:300px;
+  max-width:min(320px,calc(100vw - 36px));padding:14px;border:1px solid var(--ln);
+  border-radius:18px;background:var(--card);color:var(--tx);
+  box-shadow:0 18px 48px rgba(8,24,44,.22);animation:date-picker-in .16s ease-out;
+}
+.date-picker-panel[hidden]{display:none!important}
+@keyframes date-picker-in{from{opacity:0;transform:translateY(-5px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+.date-picker-heading{display:grid;grid-template-columns:36px 1fr 36px;align-items:center;gap:8px;margin-bottom:12px}
+.date-picker-heading strong{text-align:center;font-size:14px;font-weight:800;letter-spacing:-.01em}
+.date-picker-nav{
+  display:grid;place-items:center;width:36px;height:36px;padding:0;border:1px solid var(--ln);
+  border-radius:11px;background:var(--bg);color:var(--tx);cursor:pointer;transition:background .15s,border-color .15s;
+}
+.date-picker-nav:hover:not(:disabled){background:var(--bl);border-color:var(--b);color:var(--bd)}
+.date-picker-nav:disabled{opacity:.35;cursor:not-allowed}
+.date-picker-nav svg{width:17px;height:17px}
+.date-picker-weekdays,.date-picker-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.date-picker-weekdays{margin-bottom:5px}
+.date-picker-weekdays span{padding:5px 0;color:var(--mu);font-size:10px;font-weight:700;text-align:center}
+.date-picker-day{
+  display:grid;place-items:center;width:100%;aspect-ratio:1;padding:0;border:1px solid transparent;
+  border-radius:11px;background:transparent;color:var(--tx);font-size:12px;font-weight:600;
+  font-family:inherit;cursor:pointer;transition:background .14s,color .14s,border-color .14s;
+}
+.date-picker-day:hover:not(:disabled){background:var(--bl);color:var(--bd)}
+.date-picker-day.is-outside{color:var(--mu);opacity:.55}
+.date-picker-day.is-today{border-color:color-mix(in srgb,var(--b) 55%,transparent)}
+.date-picker-day.is-selected{background:var(--b);color:#fff;border-color:var(--b);box-shadow:0 5px 12px -5px var(--b)}
+.date-picker-day:disabled{cursor:not-allowed;opacity:.28}
+.date-picker-footer{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  margin-top:12px;padding-top:10px;border-top:1px solid var(--ln);
+}
+.date-picker-footer span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--mu);font-size:10px}
+.date-picker-footer button{
+  flex:none;padding:6px 10px;border:0;border-radius:9px;background:var(--bl);
+  color:var(--bd);font-size:11px;font-weight:700;font-family:inherit;cursor:pointer;
+}
+.date-picker-footer button:disabled{opacity:.4;cursor:not-allowed}
+@media(prefers-reduced-motion:reduce){.date-picker-panel{animation:none}}
 
 /* SHAP Factor Row */
 .shap-item{
@@ -421,7 +552,7 @@ input[type=range]{width:100%;accent-color:var(--b);height:28px;cursor:pointer}
   position:fixed;top:calc(14px + env(safe-area-inset-top,0));left:50%;
   transform:translate(-50%,-80px);background:var(--tx);color:var(--bg);
   padding:10px 16px;border-radius:99px;font-weight:600;z-index:60;font-size:13px;
-  box-shadow:0 10px 25px -8px rgba(0,0,0,.45);
+  max-width:min(92vw,560px);text-align:center;box-shadow:0 10px 25px -8px rgba(0,0,0,.45);
 }
 
 @media (min-width: 900px){
@@ -529,7 +660,7 @@ input[type=range]{width:100%;accent-color:var(--b);height:28px;cursor:pointer}
     grid-column:1 / -1;
   }
   #dash .filter-bar{
-    grid-template-columns:1fr 1fr;
+    grid-template-columns:repeat(3,minmax(0,1fr));
   }
   #dash .card.score{
     min-height:150px;
@@ -615,7 +746,7 @@ input[type=range]{width:100%;accent-color:var(--b);height:28px;cursor:pointer}
 </style>
 </head>
 <body>
-<div class="toast" id="toast" role="status"></div>
+<div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true"></div>
 
 <div class="app">
 
@@ -722,10 +853,17 @@ input[type=range]{width:100%;accent-color:var(--b);height:28px;cursor:pointer}
 
       <!-- Form Login (Langsung ke Dashboard Utama) -->
       <form id="fin">
-        <label class="f" for="e1">Email</label>
-        <input id="e1" type="email" placeholder="nama@email.com" required>
+        <label class="f" for="e1" id="loginIdentifierLabel">Email atau Username</label>
+        <input id="e1" type="text" autocomplete="username" autocapitalize="none" placeholder="Email atau username" required>
         <label class="f" for="p1">Kata Sandi</label>
-        <input id="p1" type="password" placeholder="Masukkan kata sandi" required>
+        <div class="password-field">
+          <input id="p1" type="password" autocomplete="current-password" placeholder="Masukkan kata sandi" required>
+          <button type="button" class="password-toggle" data-password-toggle="p1" aria-label="Tampilkan password" title="Tampilkan password">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6Z"/><circle cx="12" cy="12" r="2.5"/><path class="password-eye-slash" d="m3 3 18 18"/>
+            </svg>
+          </button>
+        </div>
         <div class="row" style="margin:12px 0 14px">
           <label class="row" style="justify-content:flex-start;cursor:pointer">
             <input type="checkbox" checked style="width:17px;height:17px;accent-color:var(--b)">
@@ -739,21 +877,35 @@ input[type=range]{width:100%;accent-color:var(--b);height:28px;cursor:pointer}
       <!-- Form Register (Akun baru langsung ke Check-In) -->
       <form id="fup" hidden>
         <label class="f" for="r1">Nama Lengkap</label>
-        <input id="r1" type="text" placeholder="Fikry Fathurrahman" required>
+        <input id="r1" type="text" placeholder="Masukkan nama lengkap Anda" required>
         <label class="f" for="r2">Nama Panggilan (Sapaan Nara)</label>
-        <input id="r2" type="text" placeholder="Fikry" required>
+        <input id="r2" type="text" placeholder="Masukkan nama panggilan Anda" required>
+        <label class="f" for="rUsername" id="registerUsernameLabel">Username</label>
+        <input id="rUsername" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" minlength="3" maxlength="30" pattern="[A-Za-z0-9_]{3,30}" placeholder="3–30 huruf, angka, atau underscore" aria-describedby="registerUsernameHint" required>
+        <p class="mu" id="registerUsernameHint" style="font-size:11px;margin-top:4px">Gunakan 3–30 huruf, angka, atau garis bawah (_).</p>
+        <p class="username-status" id="signupUsernameStatus" role="status" aria-live="polite"></p>
+        <button type="button" class="link-btn" id="btnGenerateSignupUsername">Buat username otomatis</button>
         <label class="f" for="r3">Email</label>
         <input id="r3" type="email" placeholder="nama@email.com" required>
         <label class="f" for="r4">Password</label>
-        <input id="r4" type="password" placeholder="Minimal 8 karakter" minlength="8" required>
+        <div class="password-field">
+          <input id="r4" type="password" autocomplete="new-password" placeholder="Minimal 8 karakter" minlength="8" required>
+          <button type="button" class="password-toggle" data-password-toggle="r4" aria-label="Tampilkan password" title="Tampilkan password">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6Z"/><circle cx="12" cy="12" r="2.5"/><path class="password-eye-slash" d="m3 3 18 18"/>
+            </svg>
+          </button>
+        </div>
         <label class="f" for="r5">Kategori Aktivitas</label>
-        <select id="r5" required>
-          <option value="">Pilih kategori aktivitas utama</option>
-          <option value="Software Engineer">Software Engineer</option>
-          <option value="Mahasiswa / Pelajar">Mahasiswa / Pelajar</option>
-          <option value="Pekerja Kreatif">Pekerja Kreatif</option>
-          <option value="Lainnya">Lainnya</option>
-        </select>
+        <div class="category-picker" data-category-picker>
+          <input id="r5" type="text" aria-label="Kategori Aktivitas" aria-haspopup="listbox" aria-expanded="false" aria-controls="registerCategoryOptions" placeholder="Pilih atau ketik kategori aktivitas" maxlength="100" required>
+          <div class="category-options" id="registerCategoryOptions" role="listbox" hidden>
+            <button type="button" class="category-option" role="option" data-category-option="Software Engineer">Software Engineer</button>
+            <button type="button" class="category-option" role="option" data-category-option="Mahasiswa / Pelajar">Mahasiswa / Pelajar</button>
+            <button type="button" class="category-option" role="option" data-category-option="Pekerja Kreatif">Pekerja Kreatif</button>
+            <button type="button" class="category-option" role="option" data-category-option="Lainnya">Lainnya</button>
+          </div>
+        </div>
         <button type="submit" class="btn" id="btnRegSubmit" style="margin-top:16px">Daftar &amp; Mulai Check-In</button>
       </form>
 
@@ -768,9 +920,23 @@ input[type=range]{width:100%;accent-color:var(--b);height:28px;cursor:pointer}
         <input id="fpEmail" type="email" placeholder="nama@email.com" required>
         <div id="recoveryPasswordFields" hidden>
           <label class="f" for="fpNewPass">Kata Sandi Baru</label>
-          <input id="fpNewPass" type="password" placeholder="Minimal 8 karakter" minlength="8">
+            <div class="password-field">
+              <input id="fpNewPass" type="password" autocomplete="new-password" placeholder="Minimal 8 karakter" minlength="8">
+              <button type="button" class="password-toggle" data-password-toggle="fpNewPass" aria-label="Tampilkan password" title="Tampilkan password">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6Z"/><circle cx="12" cy="12" r="2.5"/><path class="password-eye-slash" d="m3 3 18 18"/>
+                </svg>
+              </button>
+            </div>
           <label class="f" for="fpConfirmPass">Konfirmasi Kata Sandi Baru</label>
-          <input id="fpConfirmPass" type="password" placeholder="Ulangi kata sandi baru" minlength="8">
+            <div class="password-field">
+              <input id="fpConfirmPass" type="password" autocomplete="new-password" placeholder="Ulangi kata sandi baru" minlength="8">
+              <button type="button" class="password-toggle" data-password-toggle="fpConfirmPass" aria-label="Tampilkan password" title="Tampilkan password">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6Z"/><circle cx="12" cy="12" r="2.5"/><path class="password-eye-slash" d="m3 3 18 18"/>
+                </svg>
+              </button>
+            </div>
         </div>
         <button type="submit" class="btn" id="btnPasswordResetSubmit" style="margin-top:14px">Kirim Tautan Reset</button>
       </form>
@@ -970,24 +1136,51 @@ input[type=range]{width:100%;accent-color:var(--b);height:28px;cursor:pointer}
       <button type="button" class="pill" id="dashCheckinShortcut" style="border:0;cursor:pointer">↻ Check-In</button>
     </div>
 
-    <!-- Global Filter di Bagian Atas (Periode Bulan & Urutan Waktu Saja) -->
-    <div class="filter-bar" aria-label="Filter Periode dan Urutan Waktu">
+    <div class="filter-bar" aria-label="Filter Periode Dashboard">
       <div>
-        <label for="globalMonthFilter" id="lblFilterMonth">Periode Bulan</label>
-        <select id="globalMonthFilter">
-          <option value="2026-12">Desember 2026</option>
-          <option value="2026-11">November 2026</option>
-          <option value="2026-10">Oktober 2026</option>
+        <label for="globalSortFilter" id="lblFilterSort">Rentang Waktu</label>
+        <select id="globalSortFilter">
+          <option value="last7">7 Hari Terakhir</option>
+          <option value="last30">1 Bulan Terakhir</option>
+          <option value="last90">3 Bulan Terakhir</option>
+          <option value="month">Pilih Bulan</option>
         </select>
       </div>
+      <div id="monthFilterWrap" hidden>
+        <label for="globalMonthFilter" id="lblFilterMonth">Periode Bulan</label>
+        <select id="globalMonthFilter"></select>
+      </div>
       <div>
-        <label for="globalSortFilter" id="lblFilterSort">Urutan Waktu</label>
-        <select id="globalSortFilter">
-          <option value="latest">Terbaru</option>
-          <option value="oldest">Terlama</option>
-          <option value="last7">7 Hari Terakhir</option>
-          <option value="last30">30 Hari Terakhir</option>
-        </select>
+        <label for="globalDateFilter" id="lblFilterDate">Tanggal Data</label>
+        <div class="date-picker" id="datePicker">
+          <input id="globalDateFilter" type="date" hidden aria-hidden="true" tabindex="-1">
+          <button type="button" class="date-picker-trigger" id="datePickerTrigger" aria-haspopup="dialog" aria-expanded="false" aria-controls="datePickerPanel">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="5" width="18" height="16" rx="3"/><path d="M16 3v4M8 3v4M3 10h18"/>
+            </svg>
+            <span id="datePickerValue">Pilih tanggal</span>
+            <svg class="date-picker-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="m7 10 5 5 5-5"/>
+            </svg>
+          </button>
+          <div class="date-picker-panel" id="datePickerPanel" role="dialog" aria-label="Pilih tanggal" hidden>
+            <div class="date-picker-heading">
+              <button type="button" id="datePickerPrevious" class="date-picker-nav" aria-label="Bulan sebelumnya">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+              </button>
+              <strong id="datePickerMonth"></strong>
+              <button type="button" id="datePickerNext" class="date-picker-nav" aria-label="Bulan berikutnya">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+              </button>
+            </div>
+            <div class="date-picker-weekdays" id="datePickerWeekdays" role="row"></div>
+            <div class="date-picker-days" id="datePickerDays" role="grid"></div>
+            <div class="date-picker-footer">
+              <span id="datePickerRangeHint"></span>
+              <button type="button" id="datePickerToday"></button>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
 
@@ -995,6 +1188,10 @@ input[type=range]{width:100%;accent-color:var(--b);height:28px;cursor:pointer}
       <p class="pill" id="lastUpdateBadge">● Data Aktif: Hari ini</p>
       <p class="pill ok" id="irtSummaryBadge">CAT-IRT: Presisi Optimal</p>
     </div>
+    <div class="card" id="dashboardEmptyState" hidden>
+      <p class="mu" id="dashboardEmptyMessage">Belum ada data pada periode ini.</p>
+    </div>
+    <p class="mu" id="dashboardTrendEmptyMessage" hidden></p>
 
     <!-- 3 Kartu Indikasi Utama -->
     <div class="stack">
@@ -1203,19 +1400,23 @@ input[type=range]{width:100%;accent-color:var(--b);height:28px;cursor:pointer}
 <section class="view" id="settings">
   <div class="stack">
     <h1 id="settingsTitle">Pengaturan</h1>
-    <div class="card row settings-summary" style="justify-content:flex-start;gap:14px">
-      <div class="logo" id="settingsInitial" style="width:60px;height:60px;border-radius:50%;background:var(--b);color:#fff;font-size:20px">FF</div>
-      <div>
+    <div class="card row settings-summary" data-go="prof" style="justify-content:flex-start;gap:14px">
+      <button type="button" class="profile-avatar-button" id="settingsAvatarButton" aria-label="Ubah foto profil" title="Ubah foto profil">
+        <span class="logo" id="settingsInitial">NR</span>
+        <img id="settingsAvatarImage" alt="Foto profil" hidden>
+      </button>
+      <button type="button" class="settings-summary-info" data-go="prof">
         <div class="row" style="justify-content:flex-start;gap:8px">
-          <h2 id="settingsName">Fikry</h2>
+          <h2 id="settingsName">Nama panggilan</h2>
           <span class="pill ok">Aktif</span>
         </div>
-        <p class="mu" id="settingsFullName">Fikry Fathurrahman</p>
-        <span class="pill" id="settingsRole" style="margin-top:6px">Software Engineer</span>
-      </div>
+        <p class="mu" id="settingsFullName">Nama lengkap</p>
+        <p class="mu" id="settingsUsername" style="font-size:12px">@username</p>
+        <span class="pill" id="settingsRole" style="margin-top:6px">Kategori aktivitas</span>
+      </button>
     </div>
     <button type="button" class="btn ghost" id="btnLogout">Keluar dari Akun</button>
-    <button type="button" class="setting-card card" id="btnSettingsProfile">
+    <button type="button" class="setting-card card" id="btnSettingsProfile" data-go="prof">
       <span>
         <strong id="settingsProfileTitle">Profil</strong>
         <small id="settingsProfileDescription">Lihat dan edit informasi profil</small>
@@ -1231,6 +1432,7 @@ input[type=range]{width:100%;accent-color:var(--b);height:28px;cursor:pointer}
     </button>
   </div>
 </section>
+<input id="profileAvatarInput" type="file" accept="image/jpeg,image/png,image/webp" hidden>
 
 <!-- ==================== PROFIL PENGGUNA ==================== -->
 <section class="view" id="prof">
@@ -1239,17 +1441,38 @@ input[type=range]{width:100%;accent-color:var(--b);height:28px;cursor:pointer}
     <h1 id="profMainTitle">Profil Pengguna</h1>
     <form class="card" id="pf">
       <h2 id="profEditTitle">Edit Identitas Data</h2>
+      <div class="profile-avatar-editor">
+        <button type="button" class="profile-avatar-button" id="profileAvatarButton" aria-label="Ubah foto profil" title="Ubah foto profil">
+          <span class="logo" id="profileAvatarInitial">NR</span>
+          <img id="profileAvatarImage" alt="Foto profil" hidden>
+        </button>
+        <p class="mu">Tekan foto untuk mengubah</p>
+      </div>
       <label class="f" for="pa">Nama Lengkap</label>
-      <input id="pa" type="text" value="Fikry Fathurrahman" required>
+      <input id="pa" type="text" placeholder="Masukkan nama lengkap Anda" required>
       <label class="f" for="pb2">Nama Panggilan (sapaan Nara)</label>
-      <input id="pb2" type="text" value="Fikry" required>
+      <input id="pb2" type="text" placeholder="Masukkan nama panggilan Anda" required>
+      <label class="f" for="profileUsername" id="profileUsernameLabel">Username</label>
+      <input id="profileUsername" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" minlength="3" maxlength="30" pattern="[A-Za-z0-9_]{3,30}" aria-describedby="profileUsernameHint" required>
+      <p class="mu" id="profileUsernameHint" style="font-size:11px;margin-top:4px">Gunakan 3–30 huruf, angka, atau garis bawah (_).</p>
+      <p class="username-status" id="profileUsernameStatus" role="status" aria-live="polite"></p>
+      <button type="button" class="link-btn" id="btnGenerateProfileUsername">Buat username otomatis</button>
+      <label class="f" for="profilePhone" id="profilePhoneLabel">Nomor Telepon (opsional)</label>
+      <input id="profilePhone" type="tel" autocomplete="tel" maxlength="32" placeholder="Contoh: +62 812 3456 7890">
+      <label class="f" for="profileAge" id="profileAgeLabel">Umur (opsional)</label>
+      <input id="profileAge" type="number" min="1" max="120" step="1" placeholder="Contoh: 25">
+      <label class="f" for="profileCity" id="profileCityLabel">Kota Asal (opsional)</label>
+      <input id="profileCity" type="text" maxlength="100" placeholder="Masukkan kota Anda">
       <label class="f" for="pd">Kategori Aktivitas</label>
-      <select id="pd">
-        <option value="Software Engineer">Software Engineer</option>
-        <option value="Mahasiswa / Pelajar">Mahasiswa / Pelajar</option>
-        <option value="Pekerja Kreatif">Pekerja Kreatif</option>
-        <option value="Lainnya">Lainnya</option>
-      </select>
+      <div class="category-picker" data-category-picker>
+        <input id="pd" type="text" aria-label="Kategori Aktivitas" aria-haspopup="listbox" aria-expanded="false" aria-controls="profileCategoryOptions" maxlength="100" required>
+        <div class="category-options" id="profileCategoryOptions" role="listbox" hidden>
+          <button type="button" class="category-option" role="option" data-category-option="Software Engineer">Software Engineer</button>
+          <button type="button" class="category-option" role="option" data-category-option="Mahasiswa / Pelajar">Mahasiswa / Pelajar</button>
+          <button type="button" class="category-option" role="option" data-category-option="Pekerja Kreatif">Pekerja Kreatif</button>
+          <button type="button" class="category-option" role="option" data-category-option="Lainnya">Lainnya</button>
+        </div>
+      </div>
       <button type="submit" class="btn" id="btnSaveIdentity" style="margin-top:16px">Simpan Identitas</button>
     </form>
   </div>
@@ -1275,7 +1498,22 @@ input[type=range]{width:100%;accent-color:var(--b);height:28px;cursor:pointer}
         <button type="button" class="btn sec" id="btnVerifyAccount">Verifikasi Email</button>
         <span class="pill wn" id="accountVerificationStatus">Belum diverifikasi</span>
       </div>
-      <p class="mu" id="profileVerificationNote" style="margin-top:10px">Tombol ini hanya menandai status manual; tidak mengirim email atau memeriksa kepemilikan email.</p>
+      <button type="button" class="btn sec" id="btnStartEmailChange" style="margin-top:10px">Ganti Email</button>
+      <p class="mu" id="pendingEmailNotice" hidden style="margin-top:10px"></p>
+      <p class="mu" id="profileVerificationNote" style="margin-top:10px">Kode OTP dikirim ke email akun saat ini. Perubahan alamat baru juga perlu dikonfirmasi.</p>
+      <div id="emailOtpSection" hidden style="margin-top:12px">
+        <button type="button" class="btn sec" id="btnSendEmailOtp" hidden>Kirim OTP ke Email Saat Ini</button>
+        <form id="emailOtpForm" hidden>
+          <label class="f" for="emailOtpInput" id="emailOtpLabel">Kode OTP</label>
+          <input id="emailOtpInput" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6,8}" minlength="6" maxlength="8" placeholder="Masukkan kode dari email" required>
+          <button type="submit" class="btn sec" id="btnVerifyEmailOtp" style="margin-top:12px">Verifikasi OTP</button>
+        </form>
+        <form id="emailChangeForm" hidden>
+          <label class="f" for="newEmailInput" id="newEmailLabel">Alamat Email Baru</label>
+          <input id="newEmailInput" type="email" autocomplete="email" placeholder="nama@email.com" required>
+          <button type="submit" class="btn sec" id="btnSubmitEmailChange" style="margin-top:12px">Ubah Email</button>
+        </form>
+      </div>
     </div>
 
     <button type="button" class="setting-card card" id="btnOpenPasswordSettings" aria-expanded="false" aria-controls="passUpdateForm">
@@ -1293,25 +1531,48 @@ input[type=range]{width:100%;accent-color:var(--b);height:28px;cursor:pointer}
       <label class="f" for="oldPassInput" id="oldPassLabel">Password Saat Ini</label>
       <div class="password-field">
         <input id="oldPassInput" type="password" autocomplete="current-password" placeholder="Masukkan password saat ini" required>
-        <button type="button" class="password-toggle" data-password-toggle="oldPassInput">Tampilkan</button>
+        <button type="button" class="password-toggle" data-password-toggle="oldPassInput" aria-label="Tampilkan password" title="Tampilkan password">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6Z"/><circle cx="12" cy="12" r="2.5"/><path class="password-eye-slash" d="m3 3 18 18"/>
+          </svg>
+        </button>
       </div>
       <label class="f" for="newPassInput" id="newPassLabel">Password Baru</label>
       <div class="password-field">
         <input id="newPassInput" type="password" autocomplete="new-password" placeholder="Minimal 8 karakter" minlength="8" required>
-        <button type="button" class="password-toggle" data-password-toggle="newPassInput">Tampilkan</button>
+        <button type="button" class="password-toggle" data-password-toggle="newPassInput" aria-label="Tampilkan password" title="Tampilkan password">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6Z"/><circle cx="12" cy="12" r="2.5"/><path class="password-eye-slash" d="m3 3 18 18"/>
+          </svg>
+        </button>
       </div>
       <p class="mu" id="passwordRequirement">Minimal 8 karakter. Gunakan kombinasi yang sulit ditebak.</p>
       <label class="f" for="confirmNewPassInput" id="confirmNewPassLabel">Konfirmasi Password Baru</label>
       <div class="password-field">
         <input id="confirmNewPassInput" type="password" autocomplete="new-password" placeholder="Ulangi password baru" minlength="8" required>
-        <button type="button" class="password-toggle" data-password-toggle="confirmNewPassInput">Tampilkan</button>
+        <button type="button" class="password-toggle" data-password-toggle="confirmNewPassInput" aria-label="Tampilkan password" title="Tampilkan password">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6Z"/><circle cx="12" cy="12" r="2.5"/><path class="password-eye-slash" d="m3 3 18 18"/>
+          </svg>
+        </button>
       </div>
       <button type="submit" class="btn sec" id="btnUpdatePass" style="margin-top:16px">Simpan Password Baru</button>
     </form>
 
     <section class="card danger-zone">
       <h2 id="deleteAccountTitle">Hapus Akun</h2>
-      <p class="mu" id="deleteAccountDescription" style="margin-top:6px">Penghapusan akun dan seluruh data terkait bersifat permanen.</p>
+      <p class="mu" id="deleteAccountDescription" style="margin-top:6px">Akun dijadwalkan terhapus setelah 7 hari. Penghapusan bisa dibatalkan selama masa tunggu.</p>
+      <p class="mu" id="accountDeletionStatus" hidden style="margin-top:10px"></p>
+      <div class="deletion-countdown" id="accountDeletionCountdown" hidden role="timer" aria-live="polite">
+        <p class="deletion-countdown-title" id="deleteCountdownTitle">Sisa waktu</p>
+        <div class="deletion-countdown-units">
+          <div><strong id="deleteCountdownDays">07</strong><span id="deleteCountdownDaysUnit">hari</span></div>
+          <div><strong id="deleteCountdownHours">00</strong><span id="deleteCountdownHoursUnit">jam</span></div>
+          <div><strong id="deleteCountdownMinutes">00</strong><span id="deleteCountdownMinutesUnit">menit</span></div>
+          <div><strong id="deleteCountdownSeconds">00</strong><span id="deleteCountdownSecondsUnit">detik</span></div>
+        </div>
+      </div>
+      <button type="button" class="btn sec" id="btnCancelScheduledDeletion" hidden style="margin-top:10px">Batalkan Penghapusan</button>
       <button type="button" class="btn ghost" id="btnOpenDeleteAccount" style="margin-top:14px">Hapus Akun</button>
     </section>
   </div>
@@ -1319,13 +1580,22 @@ input[type=range]{width:100%;accent-color:var(--b);height:28px;cursor:pointer}
 
 <dialog class="confirm-dialog" id="deleteAccountDialog" aria-labelledby="deleteDialogTitle">
   <form id="deleteAccountForm">
-    <h2 id="deleteDialogTitle">Hapus akun secara permanen?</h2>
-    <p class="mu" id="deleteDialogWarning">Profil, check-in, dan riwayat chat akan dihapus permanen dan tidak dapat dipulihkan.</p>
+    <h2 id="deleteDialogTitle">Jadwalkan penghapusan akun?</h2>
+    <p class="mu" id="deleteDialogWarning">Akun akan dihapus 7 hari setelah permintaan. Anda bisa membatalkannya sebelum tenggat.</p>
     <label class="f" for="deleteConfirmInput" id="deleteConfirmLabel">Ketik HAPUS AKUN untuk melanjutkan</label>
     <input id="deleteConfirmInput" type="text" autocomplete="off" spellcheck="false" required>
+    <label class="f" for="deletePasswordInput" id="deletePasswordLabel">Password saat ini</label>
+    <div class="password-field">
+    <input id="deletePasswordInput" type="password" autocomplete="current-password" required>
+    <button type="button" class="password-toggle" data-password-toggle="deletePasswordInput" aria-label="Tampilkan password" title="Tampilkan password">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6Z"/><circle cx="12" cy="12" r="2.5"/><path class="password-eye-slash" d="m3 3 18 18"/>
+      </svg>
+    </button>
+    </div>
     <div class="confirm-actions">
       <button type="button" class="btn sec" id="btnCancelDeleteAccount">Batal</button>
-      <button type="submit" class="btn danger" id="btnConfirmDeleteAccount" disabled>Hapus Permanen</button>
+      <button type="submit" class="btn danger" id="btnConfirmDeleteAccount" disabled>Jadwalkan Hapus</button>
     </div>
   </form>
 </dialog>
@@ -1429,6 +1699,21 @@ const I18N = {
     btnBackIntro: '← Perkenalan',
     authStepNote: 'Langkah Awal Akun',
     authSubtitle: 'Masuk ke dashboard atau buat akun baru untuk memulai check-in',
+    loginIdentifierLabel: 'Email atau Username',
+    loginIdentifierPlaceholder: 'Masukkan email atau username',
+    registerUsernameLabel: 'Username',
+    registerUsernamePlaceholder: '3–30 huruf, angka, atau underscore',
+    registerUsernameHint: 'Gunakan 3–30 huruf, angka, atau garis bawah (_).',
+    usernameLabel: 'Username',
+    usernameHint: 'Gunakan 3–30 huruf, angka, atau garis bawah (_).',
+    generateUsername: 'Buat username otomatis',
+    usernameChecking: 'Memeriksa username...',
+    usernameAvailable: 'Username tersedia',
+    usernameTaken: 'Username sudah digunakan',
+    usernameInvalid: 'Gunakan 3–30 huruf, angka, atau garis bawah (_).',
+    usernameCheckError: 'Username tidak dapat diperiksa. Coba lagi.',
+    usernameMustBeAvailable: 'Pastikan username tersedia sebelum melanjutkan.',
+    usernameCurrent: 'Ini username kamu saat ini',
     t1: 'Masuk',
     t2: 'Daftar',
     lblRemember: 'Ingat Sesi',
@@ -1451,19 +1736,26 @@ const I18N = {
     irtAnswerSelectedHint: 'Jawaban dipilih. Tekan Jawab & Lanjut untuk melanjutkan.',
     irtOptions: ['Tidak Pernah', 'Jarang', 'Kadang-kadang', 'Sering', 'Hampir Selalu'],
     dashMainTitle: 'Dashboard Kesehatan Kognitif',
-    lblFilterMonth: 'Periode Bulan',
-    lblFilterSort: 'Urutan Waktu',
+    lblFilterMonth: 'Pilih Bulan',
+    lblFilterSort: 'Rentang Waktu',
+    lblFilterDate: 'Tanggal Data',
+    datePickerToday: 'Hari ini',
+    datePickerPrevious: 'Bulan sebelumnya',
+    datePickerNext: 'Bulan berikutnya',
     sortOptions: {
-      latest: 'Terbaru',
-      oldest: 'Terlama',
       last7: '7 Hari Terakhir',
-      last30: '30 Hari Terakhir'
+      last30: '1 Bulan Terakhir',
+      last90: '3 Bulan Terakhir',
+      month: 'Pilih Bulan'
     },
+    dashboardEmptyMessage: 'Belum ada check-in pada tanggal ini. Pilih tanggal lain yang memiliki data.',
+    dashboardTrendEmptyMessage: 'Belum ada check-in dalam periode ini.',
+    dashboardNoDataBadge: 'Tidak ada data',
     titleBurnout: 'Skor Risiko Burnout',
     titleDep: 'Indikasi Depresi / Distres Afektif',
     titleCog: 'Kelelahan Kognitif',
     lblPreliminaryDiag: 'Perkiraan Indikasi Awal:',
-    trendTitle: 'Tren Kognitif 7 Hari',
+    trendTitle: 'Tren Check-In',
     shapTitle: 'Kontribusi Faktor (SHAP)',
     shapBadge: '5 Faktor · Terurut',
     diceTitle: 'Simulasi Counterfactual (DiCE)',
@@ -1483,6 +1775,10 @@ const I18N = {
     btnBackSettings: '← Pengaturan',
     profMainTitle: 'Profil Pengguna',
     profEditTitle: 'Edit Identitas Data',
+    profilePhoneLabel: 'Nomor Telepon (opsional)',
+    profileUsernameLabel: 'Username',
+    profileAgeLabel: 'Umur (opsional)',
+    profileCityLabel: 'Kota Asal (opsional)',
     securityPageTitle: 'Privasi & Keamanan Akun',
     securityEmailTitle: 'Verifikasi Email',
     securityEmailDescription: 'Lihat status email akun',
@@ -1506,24 +1802,45 @@ const I18N = {
     passwordSame: 'Password baru harus berbeda dari password saat ini.',
     passwordUpdated: 'Password berhasil diperbarui.',
     passwordUpdateError: 'Password gagal diperbarui: ',
-    deleteAccountTitle: 'Zona Bahaya: Hapus Akun',
-    deleteAccountDescription: 'Penghapusan akun beserta profil, check-in, dan riwayat chat bersifat permanen.',
+    deleteAccountTitle: 'Hapus Akun',
+    deleteAccountDescription: 'Akun dijadwalkan terhapus setelah 7 hari. Penghapusan bisa dibatalkan selama masa tunggu.',
     btnOpenDeleteAccount: 'Hapus Akun',
-    deleteDialogTitle: 'Hapus akun secara permanen?',
-    deleteDialogWarning: 'Profil, seluruh check-in, dan riwayat chat akan dihapus permanen dan tidak dapat dipulihkan.',
+    deleteDialogTitle: 'Jadwalkan penghapusan akun?',
+    deleteDialogWarning: 'Akun akan dihapus 7 hari setelah permintaan. Anda bisa membatalkannya sebelum tenggat.',
     deleteConfirmLabel: 'Ketik {phrase} untuk melanjutkan',
     deletePhrase: 'HAPUS AKUN',
     deleteConfirmPlaceholder: 'HAPUS AKUN',
+    deletePasswordLabel: 'Password saat ini',
     deleteCancel: 'Batal',
-    deleteConfirm: 'Hapus Permanen',
-    deleteSuccess: 'Akun dan data berhasil dihapus.',
+    deleteConfirm: 'Jadwalkan Penghapusan',
+    deleteScheduledStatus: 'Akun dijadwalkan terhapus pada {date}. Anda masih bisa membatalkan sebelum waktu tersebut.',
+    deleteScheduledToast: 'Penghapusan akun dijadwalkan. Tenggat: ',
+    deleteCountdownTitle: 'Sisa waktu sebelum akun dihapus',
+    deleteCountdownUnits: ['hari', 'jam', 'menit', 'detik'],
+    deleteDeadlineReached: 'Waktu pembatalan telah berakhir. Penghapusan sedang menunggu proses otomatis.',
+    cancelDeletion: 'Batalkan Penghapusan',
+    cancelDeletionSuccess: 'Jadwal penghapusan akun berhasil dibatalkan.',
+    cancelDeletionError: 'Gagal membatalkan penghapusan akun: ',
     deleteError: 'Akun gagal dihapus: ',
-    profileVerificationNote: 'Tombol ini hanya menandai status manual; tidak mengirim email atau memeriksa kepemilikan email.',
-    profileVerified: 'Ditandai terverifikasi (manual)',
+    profileVerificationNote: 'Kode OTP dikirim ke email saat ini. Email baru perlu dikonfirmasi sebelum menjadi alamat akun.',
+    profileVerified: 'Email terverifikasi',
     profileNotVerified: 'Belum diverifikasi',
     btnVerifyAccount: 'Verifikasi Email',
-    accountVerifiedToast: 'Akun ditandai terverifikasi secara manual.',
-    accountVerificationError: 'Status verifikasi gagal diperbarui: ',
+    btnStartEmailChange: 'Ganti Email',
+    btnSendEmailOtp: 'Kirim OTP ke Email Saat Ini',
+    emailOtpLabel: 'Kode OTP',
+    emailOtpPlaceholder: 'Masukkan kode dari email',
+    btnVerifyEmailOtp: 'Verifikasi OTP',
+    newEmailLabel: 'Alamat Email Baru',
+    newEmailPlaceholder: 'nama@email.com',
+    btnSubmitEmailChange: 'Ubah Email',
+    pendingEmailNotice: 'Konfirmasi perubahan dikirim ke {email}. Email akun akan berubah setelah alamat baru dikonfirmasi.',
+    emailOtpSentToast: 'Kode OTP dikirim ke ',
+    accountVerifiedToast: 'Email akun berhasil diverifikasi.',
+    accountVerificationError: 'Verifikasi email gagal: ',
+    emailChangePendingToast: 'Konfirmasi perubahan dikirim ke email baru.',
+    emailChangeSuccessToast: 'Email akun berhasil diperbarui.',
+    emailChangeError: 'Email gagal diubah: ',
     btnLogout: 'Keluar dari Akun',
     navLabels: ['Home', 'Check-in', 'Nara', 'Pengaturan']
   },
@@ -1542,6 +1859,21 @@ const I18N = {
     btnBackIntro: '← Introduction',
     authStepNote: 'Account Setup',
     authSubtitle: 'Sign in to your dashboard or register a new account to begin check-in',
+    loginIdentifierLabel: 'Email or Username',
+    loginIdentifierPlaceholder: 'Enter your email or username',
+    registerUsernameLabel: 'Username',
+    registerUsernamePlaceholder: '3–30 letters, numbers, or underscores',
+    registerUsernameHint: 'Use 3–30 letters, numbers, or underscores (_).',
+    usernameLabel: 'Username',
+    usernameHint: 'Use 3–30 letters, numbers, or underscores (_).',
+    generateUsername: 'Generate a username',
+    usernameChecking: 'Checking username...',
+    usernameAvailable: 'Username is available',
+    usernameTaken: 'Username is already taken',
+    usernameInvalid: 'Use 3–30 letters, numbers, or underscores (_).',
+    usernameCheckError: 'Could not check username. Try again.',
+    usernameMustBeAvailable: 'Make sure the username is available before continuing.',
+    usernameCurrent: 'This is your current username',
     t1: 'Sign In',
     t2: 'Register',
     lblRemember: 'Remember Session',
@@ -1564,19 +1896,26 @@ const I18N = {
     irtAnswerSelectedHint: 'Answer selected. Press Submit & Continue to proceed.',
     irtOptions: ['Never', 'Rarely', 'Sometimes', 'Often', 'Almost Always'],
     dashMainTitle: 'Cognitive Health Dashboard',
-    lblFilterMonth: 'Month Period',
+    lblFilterMonth: 'Select Month',
     lblFilterSort: 'Sort by Time',
+    lblFilterDate: 'Data Date',
+    datePickerToday: 'Today',
+    datePickerPrevious: 'Previous month',
+    datePickerNext: 'Next month',
     sortOptions: {
-      latest: 'Newest First',
-      oldest: 'Oldest First',
       last7: 'Last 7 Days',
-      last30: 'Last 30 Days'
+      last30: 'Last Month',
+      last90: 'Last 3 Months',
+      month: 'Choose Month'
     },
+    dashboardEmptyMessage: 'There is no check-in on this date. Choose another date with data.',
+    dashboardTrendEmptyMessage: 'There are no check-ins in this period yet.',
+    dashboardNoDataBadge: 'No data',
     titleBurnout: 'Burnout Risk Score',
     titleDep: 'Depression / Affective Distress',
     titleCog: 'Cognitive Fatigue',
     lblPreliminaryDiag: 'Preliminary Screening Indication:',
-    trendTitle: '7-Day Cognitive Trend',
+    trendTitle: 'Check-In Trend',
     shapTitle: 'Factor Contributions (SHAP)',
     shapBadge: '5 Factors · Ranked',
     diceTitle: 'Counterfactual Simulation (DiCE)',
@@ -1596,6 +1935,10 @@ const I18N = {
     btnBackSettings: '← Settings',
     profMainTitle: 'User Profile',
     profEditTitle: 'Edit Profile Identity',
+    profilePhoneLabel: 'Phone Number (optional)',
+    profileUsernameLabel: 'Username',
+    profileAgeLabel: 'Age (optional)',
+    profileCityLabel: 'City (optional)',
     securityPageTitle: 'Privacy & Account Security',
     securityEmailTitle: 'Verify Email',
     securityEmailDescription: 'View your account email status',
@@ -1619,28 +1962,72 @@ const I18N = {
     passwordSame: 'Your new password must differ from your current password.',
     passwordUpdated: 'Password updated successfully.',
     passwordUpdateError: 'Could not update password: ',
-    deleteAccountTitle: 'Danger Zone: Delete Account',
-    deleteAccountDescription: 'Deleting your account, profile, check-ins, and chat history is permanent.',
+    deleteAccountTitle: 'Delete Account',
+    deleteAccountDescription: 'Your account is scheduled for deletion after 7 days. You can cancel during the waiting period.',
     btnOpenDeleteAccount: 'Delete Account',
-    deleteDialogTitle: 'Permanently delete your account?',
-    deleteDialogWarning: 'Your profile, all check-ins, and chat history will be permanently deleted and cannot be restored.',
+    deleteDialogTitle: 'Schedule account deletion?',
+    deleteDialogWarning: 'Your account will be deleted 7 days after the request. You can cancel before the deadline.',
     deleteConfirmLabel: 'Type {phrase} to continue',
     deletePhrase: 'DELETE ACCOUNT',
     deleteConfirmPlaceholder: 'DELETE ACCOUNT',
+    deletePasswordLabel: 'Current password',
     deleteCancel: 'Cancel',
-    deleteConfirm: 'Delete Permanently',
-    deleteSuccess: 'Your account and data have been deleted.',
+    deleteConfirm: 'Schedule Deletion',
+    deleteScheduledStatus: 'Your account is scheduled for deletion on {date}. You can still cancel before then.',
+    deleteScheduledToast: 'Account deletion scheduled. Deadline: ',
+    deleteCountdownTitle: 'Time remaining before account deletion',
+    deleteCountdownUnits: ['days', 'hours', 'minutes', 'seconds'],
+    deleteDeadlineReached: 'The cancellation window has ended. Automatic deletion is pending.',
+    cancelDeletion: 'Cancel Deletion',
+    cancelDeletionSuccess: 'Account deletion was cancelled.',
+    cancelDeletionError: 'Could not cancel account deletion: ',
     deleteError: 'Could not delete account: ',
-    profileVerificationNote: 'This button only sets a manual status; it does not send email or verify email ownership.',
-    profileVerified: 'Marked verified (manual)',
+    profileVerificationNote: 'An OTP is sent to your current email. The new address must be confirmed before it becomes your account email.',
+    profileVerified: 'Email verified',
     profileNotVerified: 'Not verified',
     btnVerifyAccount: 'Verify Email',
-    accountVerifiedToast: 'Account marked as manually verified.',
-    accountVerificationError: 'Could not update verification status: ',
+    btnStartEmailChange: 'Change Email',
+    btnSendEmailOtp: 'Send OTP to Current Email',
+    emailOtpLabel: 'OTP Code',
+    emailOtpPlaceholder: 'Enter the code from your email',
+    btnVerifyEmailOtp: 'Verify OTP',
+    newEmailLabel: 'New Email Address',
+    newEmailPlaceholder: 'name@email.com',
+    btnSubmitEmailChange: 'Change Email',
+    pendingEmailNotice: 'A confirmation was sent to {email}. Your account email changes after the new address is confirmed.',
+    emailOtpSentToast: 'An OTP was sent to ',
+    accountVerifiedToast: 'Account email verified.',
+    accountVerificationError: 'Email verification failed: ',
+    emailChangePendingToast: 'A confirmation was sent to the new email.',
+    emailChangeSuccessToast: 'Account email updated.',
+    emailChangeError: 'Could not change email: ',
     btnLogout: 'Sign Out',
     navLabels: ['Home', 'Check-in', 'Nara', 'Settings']
   }
 };
+
+function updatePasswordToggle(button, input) {
+  const label = input.type === 'password' ? I18N[currentLang].showPassword : I18N[currentLang].hidePassword;
+  button.setAttribute('aria-label', label);
+  button.title = label;
+  button.classList.toggle('is-visible', input.type === 'text');
+}
+
+function setUsernameAvailabilityStatus(element, status) {
+  const messageKeys = {
+    checking: 'usernameChecking',
+    available: 'usernameAvailable',
+    unavailable: 'usernameTaken',
+    invalid: 'usernameInvalid',
+    error: 'usernameCheckError',
+    current: 'usernameCurrent'
+  };
+  element.dataset.state = status;
+  const message = I18N[currentLang][messageKeys[status]] || '';
+  element.textContent = status === 'error' && element.dataset.errorDetails
+    ? `${message} ${element.dataset.errorDetails}`
+    : message;
+}
 
 function applyLanguage(lang) {
   currentLang = lang;
@@ -1663,6 +2050,23 @@ function applyLanguage(lang) {
   $('#btnBackIntro').textContent = d.btnBackIntro;
   $('#authStepNote').textContent = d.authStepNote;
   $('#authSubtitle').textContent = d.authSubtitle;
+  $('#loginIdentifierLabel').textContent = d.loginIdentifierLabel;
+  $('#e1').placeholder = d.loginIdentifierPlaceholder;
+  $('#registerUsernameLabel').textContent = d.registerUsernameLabel;
+  $('#rUsername').placeholder = d.registerUsernamePlaceholder;
+  $('#registerUsernameHint').textContent = d.registerUsernameHint;
+  const signupStatus = $('#signupUsernameStatus');
+  if (signupStatus.dataset.state && signupStatus.dataset.state !== 'idle') {
+    setUsernameAvailabilityStatus(signupStatus, signupStatus.dataset.state);
+  }
+  $('#btnGenerateSignupUsername').textContent = d.generateUsername;
+  $('#profileUsernameLabel').textContent = d.profileUsernameLabel;
+  $('#profileUsernameHint').textContent = d.usernameHint;
+  $('#btnGenerateProfileUsername').textContent = d.generateUsername;
+  const profileUsernameStatus = $('#profileUsernameStatus');
+  if (profileUsernameStatus.dataset.state && profileUsernameStatus.dataset.state !== 'idle') {
+    setUsernameAvailabilityStatus(profileUsernameStatus, profileUsernameStatus.dataset.state);
+  }
   $('#t1').textContent = d.t1;
   $('#t2').textContent = d.t2;
   $('#lblRemember').textContent = d.lblRemember;
@@ -1689,10 +2093,18 @@ function applyLanguage(lang) {
   $('#dashMainTitle').textContent = d.dashMainTitle;
   $('#lblFilterMonth').textContent = d.lblFilterMonth;
   $('#lblFilterSort').textContent = d.lblFilterSort;
+  $('#lblFilterDate').textContent = d.lblFilterDate;
+  $('#datePickerPrevious').setAttribute('aria-label', d.datePickerPrevious);
+  $('#datePickerNext').setAttribute('aria-label', d.datePickerNext);
+  $('#datePickerToday').textContent = d.datePickerToday;
   const sortSel = $('#globalSortFilter');
   [...sortSel.options].forEach(opt => {
     if (d.sortOptions[opt.value]) opt.textContent = d.sortOptions[opt.value];
   });
+  $('#dashboardEmptyMessage').textContent = d.dashboardEmptyMessage;
+  $('#dashboardTrendEmptyMessage').textContent = d.dashboardTrendEmptyMessage;
+  refreshDashboardMonthOptions();
+  renderDatePicker();
 
   $('#titleBurnout').textContent = d.titleBurnout;
   $('#titleDep').textContent = d.titleDep;
@@ -1721,6 +2133,9 @@ function applyLanguage(lang) {
   $('#btnBackSettingsFromSecurity').textContent = d.btnBackSettings;
   $('#profMainTitle').textContent = d.profMainTitle;
   $('#profEditTitle').textContent = d.profEditTitle;
+  $('#profilePhoneLabel').textContent = d.profilePhoneLabel;
+  $('#profileAgeLabel').textContent = d.profileAgeLabel;
+  $('#profileCityLabel').textContent = d.profileCityLabel;
   $('#securityPageTitle').textContent = d.securityPageTitle;
   $('#securityEmailTitle').textContent = d.securityEmailTitle;
   $('#securityEmailDescription').textContent = d.securityEmailDescription;
@@ -1740,23 +2155,38 @@ function applyLanguage(lang) {
   $('#passwordRequirement').textContent = d.passwordRequirement;
   $$('[data-password-toggle]').forEach(button => {
     const input = document.getElementById(button.dataset.passwordToggle);
-    button.textContent = input.type === 'password' ? d.showPassword : d.hidePassword;
-    button.setAttribute('aria-label', button.textContent);
+    updatePasswordToggle(button, input);
   });
   $('#deleteAccountTitle').textContent = d.deleteAccountTitle;
   $('#deleteAccountDescription').textContent = d.deleteAccountDescription;
   $('#btnOpenDeleteAccount').textContent = d.btnOpenDeleteAccount;
+  $('#btnCancelScheduledDeletion').textContent = d.cancelDeletion;
+  $('#deleteCountdownTitle').textContent = d.deleteCountdownTitle;
+  ['deleteCountdownDaysUnit', 'deleteCountdownHoursUnit', 'deleteCountdownMinutesUnit', 'deleteCountdownSecondsUnit']
+    .forEach((id, index) => { $(`#${id}`).textContent = d.deleteCountdownUnits[index]; });
   $('#deleteDialogTitle').textContent = d.deleteDialogTitle;
   $('#deleteDialogWarning').textContent = d.deleteDialogWarning;
   $('#deleteConfirmLabel').textContent = d.deleteConfirmLabel.replace('{phrase}', d.deletePhrase);
   $('#deleteConfirmInput').placeholder = d.deleteConfirmPlaceholder;
+  $('#deletePasswordLabel').textContent = d.deletePasswordLabel;
   $('#btnCancelDeleteAccount').textContent = d.deleteCancel;
   $('#btnConfirmDeleteAccount').textContent = d.deleteConfirm;
-  $('#btnConfirmDeleteAccount').disabled =
-    $('#deleteConfirmInput').value.trim().toUpperCase() !== d.deletePhrase;
+  updateDeleteSubmitState();
+  renderAccountDeletionStatus();
   $('#profileVerificationNote').textContent = d.profileVerificationNote;
   $('#btnVerifyAccount').textContent = d.btnVerifyAccount;
+  $('#btnStartEmailChange').textContent = d.btnStartEmailChange;
+  $('#btnSendEmailOtp').textContent = d.btnSendEmailOtp;
+  $('#emailOtpLabel').textContent = d.emailOtpLabel;
+  $('#emailOtpInput').placeholder = d.emailOtpPlaceholder;
+  $('#btnVerifyEmailOtp').textContent = d.btnVerifyEmailOtp;
+  $('#newEmailLabel').textContent = d.newEmailLabel;
+  $('#newEmailInput').placeholder = d.newEmailPlaceholder;
+  $('#btnSubmitEmailChange').textContent = d.btnSubmitEmailChange;
   $('#accountVerificationStatus').textContent = state.user.accountVerified ? d.profileVerified : d.profileNotVerified;
+  if (state.user.pendingEmail) {
+    $('#pendingEmailNotice').textContent = d.pendingEmailNotice.replace('{email}', state.user.pendingEmail);
+  }
   $('#btnLogout').textContent = d.btnLogout;
 
   const navIds = ['#navHome span', '#navCheckin span', '#navChat span', '#navSettings span'];
@@ -1795,9 +2225,17 @@ const state = {
   checkedInDate: null,
   user: {
     fullName: 'Masukan nama lengkap anda',
-    nickname: 'Maasukan nama panggilan anda',
+    nickname: 'Masukkan nama panggilan Anda',
+    username: '',
     email: 'Masukan email anda',
     role: 'Silahkan masukan kategori aktivitas anda',
+    phoneNumber: '',
+    age: null,
+    city: '',
+    avatarPath: null,
+    avatarUrl: '',
+    pendingEmail: '',
+    accountDeletionScheduledFor: null,
     accountVerified: false,
   },
   context: {
@@ -1830,8 +2268,9 @@ const state = {
     preset: 'balanced',
     targetPct: 35
   },
-  globalMonth: '2026-12',
-  globalSort: 'latest',
+  globalMonth: TODAY_KEY.slice(0, 7),
+  globalSort: 'last7',
+  globalDate: TODAY_KEY,
   monthlyRecords: {
     '2026-12': [
       { label: '30 Nov', fullDate: '30 Nov 2026', burnout: 52, dep: 40, cog: 50, sleep: 7.0, focus: 7.5, breaks: 4, load: 3, theta: 0.15 },
@@ -1863,8 +2302,14 @@ const state = {
   },
   activeDashboardSnapshot: null
 };
+let datePickerViewMonth = TODAY_KEY.slice(0, 7);
 
-const API_BASE_URL = 'http://127.0.0.1:8000';
+const configuredApiBaseUrl = (typeof window.NARA_API_BASE_URL === 'string'
+  ? window.NARA_API_BASE_URL.trim()
+  : '')
+  || document.querySelector('meta[name="nara-api-base-url"]')?.content.trim()
+  || '';
+const API_BASE_URL = configuredApiBaseUrl.replace(/\/+$/, '');
 let apiAccessToken = sessionStorage.getItem('nara_access_token') || localStorage.getItem('nara_access_token');
 let apiRefreshToken = sessionStorage.getItem('nara_refresh_token') || localStorage.getItem('nara_refresh_token');
 let passwordRecoveryMode = false;
@@ -1914,7 +2359,12 @@ function upsertSavedCheckin(saved) {
   state.monthlyRecords[month] = [...records.filter(item => item.dateKey !== saved.checkin_date), record]
     .sort((a, b) => a.dateKey.localeCompare(b.dateKey));
   state.globalMonth = month;
-  $('#globalMonthFilter').value = month;
+  state.globalSort = 'last7';
+  state.globalDate = TODAY_KEY;
+  $('#globalSortFilter').value = state.globalSort;
+  $('#monthFilterWrap').hidden = true;
+  refreshDashboardMonthOptions();
+  syncDashboardDateBounds();
 
   state.context.sleep = record.sleep;
   state.context.focus = record.focus;
@@ -1927,6 +2377,7 @@ function upsertSavedCheckin(saved) {
   state.scores.depression = record.dep;
   state.scores.cognitive = record.cog;
   if (isToday) state.checkedInDate = saved.checkin_date;
+  updateDashboardUI();
 }
 
 function clearAuthSession() {
@@ -1947,6 +2398,10 @@ async function fetchWithTimeout(url, options) {
     if (error.name === 'AbortError') {
       throw new Error('Backend tidak merespons selama 15 detik. Periksa koneksi, lalu coba simpan lagi');
     }
+    if (error instanceof TypeError) {
+      const backendAddress = API_BASE_URL || location.origin;
+      throw new Error(`Backend tidak dapat dihubungi di ${backendAddress}. Periksa URL backend, HTTPS, dan CORS.`);
+    }
     throw error;
   } finally {
     clearTimeout(timeoutId);
@@ -1954,13 +2409,16 @@ async function fetchWithTimeout(url, options) {
 }
 
 async function apiRequest(path, options = {}, allowRefresh = true) {
-  const headers = { 'Content-Type': 'application/json', ...options.headers };
+  const headers = {
+    ...(!options.rawBody ? { 'Content-Type': 'application/json' } : {}),
+    ...options.headers
+  };
   if (apiAccessToken && !options.noAuth) headers.Authorization = `Bearer ${apiAccessToken}`;
 
   let response = await fetchWithTimeout(`${API_BASE_URL}${path}`, {
     method: options.method || 'GET',
     headers,
-    body: options.body ? JSON.stringify(options.body) : undefined
+    body: options.rawBody || (options.body ? JSON.stringify(options.body) : undefined)
   });
 
   if (response.status === 401 && allowRefresh && apiRefreshToken && path !== '/api/auth/refresh') {
@@ -1996,8 +2454,16 @@ function applyAccountData(account) {
   state.isLoggedIn = true;
   state.user.fullName = profile.full_name;
   state.user.nickname = profile.nickname;
+  state.user.username = profile.username || '';
   state.user.email = profile.email;
   state.user.role = profile.role_category;
+  state.user.phoneNumber = profile.phone_number || '';
+  state.user.age = profile.age ?? null;
+  state.user.city = profile.city || '';
+  state.user.avatarPath = profile.avatar_path || null;
+  state.user.avatarUrl = '';
+  state.user.pendingEmail = profile.pending_email || '';
+  state.user.accountDeletionScheduledFor = profile.account_deletion_scheduled_for || null;
   state.user.accountVerified = Boolean(profile.account_verified);
 
   const grouped = {};
@@ -2023,17 +2489,15 @@ function applyAccountData(account) {
   Object.values(grouped).forEach(records => records.sort((a, b) => a.dateKey.localeCompare(b.dateKey)));
   state.monthlyRecords = grouped;
 
-  const monthSelect = $('#globalMonthFilter');
   const monthKeys = Object.keys(grouped).sort().reverse();
-  state.globalMonth = monthKeys[0] || TODAY_KEY.slice(0, 7);
-  if (!monthKeys.includes(state.globalMonth)) monthKeys.unshift(state.globalMonth);
-  monthSelect.replaceChildren(...monthKeys.map(month => {
-    const date = new Date(`${month}-01T00:00:00`);
-    return new Option(date.toLocaleDateString(currentLang === 'id' ? 'id-ID' : 'en-US', { month: 'long', year: 'numeric' }), month);
-  }));
-  monthSelect.value = state.globalMonth;
-  state.globalSort = 'latest';
+  const currentMonth = TODAY_KEY.slice(0, 7);
+  if (!monthKeys.includes(currentMonth)) monthKeys.unshift(currentMonth);
+  state.globalMonth = monthKeys[0];
+  refreshDashboardMonthOptions();
+  state.globalSort = 'last7';
   $('#globalSortFilter').value = state.globalSort;
+  $('#monthFilterWrap').hidden = state.globalSort !== 'month';
+  syncDashboardDateBounds(true);
 
   const latest = (account.checkins || [])[0];
   state.checkedInDate = latest?.checkin_date === TODAY_KEY ? latest.checkin_date : null;
@@ -2051,6 +2515,7 @@ function applyAccountData(account) {
   }
 
   applyUserProfileToUI();
+  loadProfileAvatar();
   $('#sl').value = state.context.sleep;
   $('#sv').textContent = `${state.context.sleep.toFixed(1)} jam`;
   $('#wk').value = state.context.focus;
@@ -2066,6 +2531,24 @@ function applyAccountData(account) {
   const messages = account.messages || [];
   $('#chatWelcomeMsg').hidden = messages.length > 0;
   messages.forEach(message => addChatBubble(message.sender === 'user' ? 'me' : 'ai', message.content));
+}
+
+function refreshDashboardMonthOptions() {
+  const select = $('#globalMonthFilter');
+  if (!select) return;
+  const monthKeys = Object.keys(state.monthlyRecords).sort().reverse();
+  const currentMonth = TODAY_KEY.slice(0, 7);
+  if (!monthKeys.includes(currentMonth)) monthKeys.unshift(currentMonth);
+  if (!monthKeys.includes(state.globalMonth)) state.globalMonth = monthKeys[0];
+  select.replaceChildren(...monthKeys.map(month => {
+    const date = new Date(`${month}-01T00:00:00`);
+    const label = date.toLocaleDateString(currentLang === 'id' ? 'id-ID' : 'en-US', {
+      month: 'long',
+      year: 'numeric'
+    });
+    return new Option(label, month);
+  }));
+  select.value = state.globalMonth;
 }
 
 async function restoreAuthSession() {
@@ -2456,12 +2939,240 @@ function getDepressionPreliminaryDiagnosis(depScore, burnoutScore) {
   };
 }
 
-function getSortedMonthlyRecords() {
-  const raw = [...(state.monthlyRecords[state.globalMonth] || [])];
-  if (state.globalSort === 'oldest') return raw;
-  if (state.globalSort === 'last7') return raw.slice(-7);
-  if (state.globalSort === 'last30') return raw;
-  return raw.reverse(); // 'latest'
+function getDashboardRecords() {
+  const allRecords = Object.values(state.monthlyRecords)
+    .flat()
+    .sort((a, b) => a.dateKey.localeCompare(b.dateKey));
+  if (state.globalSort === 'month') {
+    return allRecords.filter(record => record.dateKey.startsWith(state.globalMonth));
+  }
+
+  const periodDays = { last7: 7, last30: 30, last90: 90 }[state.globalSort];
+  if (!periodDays) return [];
+  const { start, end } = getDashboardDateBounds();
+  return allRecords.filter(record => record.dateKey >= start && record.dateKey <= end);
+}
+
+function getDashboardDateBounds() {
+  if (state.globalSort === 'month') {
+    const [year, month] = state.globalMonth.split('-').map(Number);
+    const startDate = new Date(year, month - 1, 1);
+    const endDate = new Date(year, month, 0);
+    const today = new Date(`${TODAY_KEY}T00:00:00`);
+    if (endDate > today) endDate.setTime(today.getTime());
+    const toKey = date => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+    return { start: toKey(startDate), end: toKey(endDate) };
+  }
+
+  const periodDays = { last7: 7, last30: 30, last90: 90 }[state.globalSort];
+  const startDate = new Date(`${TODAY_KEY}T00:00:00`);
+  startDate.setDate(startDate.getDate() - periodDays + 1);
+  const toKey = date => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+  return { start: toKey(startDate), end: TODAY_KEY };
+}
+
+function syncDashboardDateBounds(preferLatestRecord = false) {
+  const input = $('#globalDateFilter');
+  if (!input) return;
+  const { start, end } = getDashboardDateBounds();
+  input.min = start;
+  input.max = end;
+  const periodRecords = getDashboardRecords();
+  const selectedIsValid = state.globalDate >= start && state.globalDate <= end;
+  if (preferLatestRecord || !selectedIsValid) {
+    state.globalDate = periodRecords.length
+      ? periodRecords[periodRecords.length - 1].dateKey
+      : end;
+  }
+  input.value = state.globalDate;
+  datePickerViewMonth = state.globalDate.slice(0, 7);
+  renderDatePicker();
+}
+
+function dashboardDateKey(date) {
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+}
+
+function datePickerMonthKey(year, monthIndex) {
+  const date = new Date(year, monthIndex, 1);
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
+}
+
+function datePickerMonthIsInRange(monthKey, minDate, maxDate) {
+  const [year, month] = monthKey.split('-').map(Number);
+  const firstDay = dashboardDateKey(new Date(year, month - 1, 1));
+  const lastDay = dashboardDateKey(new Date(year, month, 0));
+  return lastDay >= minDate && firstDay <= maxDate;
+}
+
+function renderDatePicker() {
+  const input = $('#globalDateFilter');
+  if (!input) return;
+  const locale = currentLang === 'id' ? 'id-ID' : 'en-US';
+  const selectedDate = new Date(`${state.globalDate}T00:00:00`);
+  $('#datePickerValue').textContent = selectedDate.toLocaleDateString(locale, {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric'
+  });
+
+  const { start: minDate, end: maxDate } = getDashboardDateBounds();
+  const [year, month] = datePickerViewMonth.split('-').map(Number);
+  $('#datePickerMonth').textContent = new Date(year, month - 1, 1)
+    .toLocaleDateString(locale, { month: 'long', year: 'numeric' });
+
+  const previousMonth = datePickerMonthKey(year, month - 2);
+  const nextMonth = datePickerMonthKey(year, month);
+  $('#datePickerPrevious').disabled = !datePickerMonthIsInRange(previousMonth, minDate, maxDate);
+  $('#datePickerNext').disabled = !datePickerMonthIsInRange(nextMonth, minDate, maxDate);
+
+  const weekdays = $('#datePickerWeekdays');
+  weekdays.replaceChildren();
+  for (let day = 0; day < 7; day += 1) {
+    const weekday = document.createElement('span');
+    weekday.textContent = new Date(2026, 0, 4 + day).toLocaleDateString(locale, { weekday: 'short' });
+    weekdays.appendChild(weekday);
+  }
+
+  const grid = $('#datePickerDays');
+  grid.replaceChildren();
+  const firstOfMonth = new Date(year, month - 1, 1);
+  const dayCount = new Date(year, month, 0).getDate();
+  const cellCount = Math.ceil((firstOfMonth.getDay() + dayCount) / 7) * 7;
+  for (let index = 0; index < cellCount; index += 1) {
+    const date = new Date(year, month - 1, index - firstOfMonth.getDay() + 1);
+    const dateKey = dashboardDateKey(date);
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'date-picker-day';
+    button.textContent = String(date.getDate());
+    button.dataset.dateKey = dateKey;
+    button.setAttribute('role', 'gridcell');
+    button.setAttribute('aria-label', date.toLocaleDateString(locale, {
+      weekday: 'long',
+      day: 'numeric',
+      month: 'long',
+      year: 'numeric'
+    }));
+    button.setAttribute('aria-selected', String(dateKey === state.globalDate));
+    if (date.getMonth() !== month - 1) button.classList.add('is-outside');
+    if (dateKey === TODAY_KEY) button.classList.add('is-today');
+    if (dateKey === state.globalDate) button.classList.add('is-selected');
+    button.disabled = dateKey < minDate || dateKey > maxDate;
+    button.tabIndex = dateKey === state.globalDate ? 0 : -1;
+    button.addEventListener('click', () => selectDashboardDate(dateKey));
+    button.addEventListener('keydown', handleDatePickerDayKeydown);
+    grid.appendChild(button);
+  }
+
+  const rangeStart = new Date(`${minDate}T00:00:00`).toLocaleDateString(locale, { day: 'numeric', month: 'short' });
+  const rangeEnd = new Date(`${maxDate}T00:00:00`).toLocaleDateString(locale, { day: 'numeric', month: 'short' });
+  $('#datePickerRangeHint').textContent = `${rangeStart} – ${rangeEnd}`;
+  const todayButton = $('#datePickerToday');
+  todayButton.disabled = TODAY_KEY < minDate || TODAY_KEY > maxDate;
+}
+
+function selectDashboardDate(dateKey) {
+  const { start, end } = getDashboardDateBounds();
+  if (dateKey < start || dateKey > end) return;
+  state.globalDate = dateKey;
+  $('#globalDateFilter').value = dateKey;
+  datePickerViewMonth = dateKey.slice(0, 7);
+  updateDashboardUI();
+  renderDatePicker();
+  closeDatePicker(true);
+}
+
+function handleDatePickerDayKeydown(event) {
+  const dayDeltas = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 };
+  const delta = dayDeltas[event.key];
+  if (!delta) return;
+  event.preventDefault();
+  const targetDate = new Date(`${event.currentTarget.dataset.dateKey}T00:00:00`);
+  targetDate.setDate(targetDate.getDate() + delta);
+  const targetKey = dashboardDateKey(targetDate);
+  const { start, end } = getDashboardDateBounds();
+  if (targetKey < start || targetKey > end) return;
+  const targetMonth = targetKey.slice(0, 7);
+  if (targetMonth !== datePickerViewMonth) {
+    datePickerViewMonth = targetMonth;
+    renderDatePicker();
+  }
+  $(`#datePickerDays [data-date-key="${targetKey}"]`)?.focus();
+}
+
+function closeDatePicker(restoreFocus = false) {
+  $('#datePickerPanel').hidden = true;
+  $('#datePickerTrigger').setAttribute('aria-expanded', 'false');
+  if (restoreFocus) $('#datePickerTrigger').focus();
+}
+
+$('#datePickerTrigger').addEventListener('click', () => {
+  const panel = $('#datePickerPanel');
+  const shouldOpen = panel.hidden;
+  panel.hidden = !shouldOpen;
+  $('#datePickerTrigger').setAttribute('aria-expanded', String(shouldOpen));
+  if (shouldOpen) {
+    datePickerViewMonth = state.globalDate.slice(0, 7);
+    renderDatePicker();
+    $(`#datePickerDays [data-date-key="${state.globalDate}"]`)?.focus();
+  }
+});
+
+$('#datePickerPrevious').addEventListener('click', () => {
+  const [year, month] = datePickerViewMonth.split('-').map(Number);
+  datePickerViewMonth = datePickerMonthKey(year, month - 2);
+  renderDatePicker();
+});
+
+$('#datePickerNext').addEventListener('click', () => {
+  const [year, month] = datePickerViewMonth.split('-').map(Number);
+  datePickerViewMonth = datePickerMonthKey(year, month);
+  renderDatePicker();
+});
+
+$('#datePickerToday').addEventListener('click', () => {
+  if (!$('#datePickerToday').disabled) selectDashboardDate(TODAY_KEY);
+});
+
+document.addEventListener('click', event => {
+  if (!$('#datePicker').contains(event.target)) closeDatePicker();
+});
+
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape' && !$('#datePickerPanel').hidden) closeDatePicker(true);
+});
+
+$('#globalDateFilter').addEventListener('change', event => {
+  selectDashboardDate(event.target.value);
+});
+
+function getDashboardChartRecords(records) {
+  if (state.globalSort !== 'last90') return records;
+  const weeks = new Map();
+  records.forEach(record => {
+    const date = new Date(`${record.dateKey}T00:00:00`);
+    date.setDate(date.getDate() - (date.getDay() + 6) % 7);
+    const weekStart = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+    if (!weeks.has(weekStart)) weeks.set(weekStart, []);
+    weeks.get(weekStart).push(record);
+  });
+  const locale = currentLang === 'id' ? 'id-ID' : 'en-US';
+  return [...weeks.entries()].map(([weekStart, weekRecords]) => {
+    const start = new Date(`${weekStart}T00:00:00`);
+    const end = new Date(start);
+    end.setDate(end.getDate() + 6);
+    const formatDate = date => date.toLocaleDateString(locale, { day: '2-digit', month: 'short' });
+    const average = key => Math.round(weekRecords.reduce((sum, record) => sum + record[key], 0) / weekRecords.length);
+    return {
+      dateKey: weekRecords[weekRecords.length - 1].dateKey,
+      dateKeys: weekRecords.map(record => record.dateKey),
+      label: start.toLocaleDateString(locale, { day: 'numeric' }),
+      fullDate: `${formatDate(start)} – ${formatDate(end)}`,
+      burnout: average('burnout'),
+      dep: average('dep')
+    };
+  });
 }
 
 /* 5 Faktor Inti SHAP (Tanpa Keyword Catatan) */
@@ -2511,30 +3222,68 @@ function computeCoreFiveShapFactors(snap) {
 }
 
 function updateDashboardUI() {
-  const records = getSortedMonthlyRecords();
-  const activeSnap = state.globalSort === 'oldest'
-    ? records[records.length - 1]
-    : records[0];
-  if (!activeSnap) return;
+  const records = getDashboardRecords();
+  const activeSnap = records.find(record => record.dateKey === state.globalDate);
+  const dashboardSections = $$('#dash [data-sec]');
+  const chart = $('#ch');
+  const chartDays = $('#chDays');
+  const chartRecords = activeSnap ? getDashboardChartRecords(records) : [];
+  const periodName = state.globalSort === 'month'
+    ? new Date(`${state.globalMonth}-01T00:00:00`).toLocaleDateString(
+      currentLang === 'id' ? 'id-ID' : 'en-US',
+      { month: 'long', year: 'numeric' }
+    )
+    : I18N[currentLang].sortOptions[state.globalSort];
+
+  $('#trendSubtitle').textContent = periodName;
+  chart.replaceChildren();
+  chartDays.replaceChildren();
+  const chartCount = Math.max(1, chartRecords.length);
+  chart.style.setProperty('--chart-count', chartCount);
+  chartDays.style.setProperty('--chart-count', chartCount);
+  $('#dashboardTrendEmptyMessage').hidden = chartRecords.length > 0;
+  $('#dashboardTrendEmptyMessage').textContent = I18N[currentLang].dashboardTrendEmptyMessage;
+
+  chartRecords.forEach(record => {
+    const group = document.createElement('div');
+    group.title = record.fullDate;
+    ['burnout', 'dep'].forEach((key, index) => {
+      const bar = document.createElement('i');
+      bar.style.background = index === 0 ? 'var(--rd)' : 'var(--b)';
+      bar.style.height = `${record[key]}%`;
+      group.appendChild(bar);
+    });
+    chart.appendChild(group);
+
+    const isSelected = record.dateKey === state.globalDate || record.dateKeys?.includes(state.globalDate);
+    const label = document.createElement(isSelected ? 'b' : 'span');
+    label.textContent = record.label || '';
+    if (isSelected) label.style.color = 'var(--b)';
+    chartDays.appendChild(label);
+  });
+
+  $('#dashboardEmptyMessage').textContent = I18N[currentLang].dashboardEmptyMessage;
+  if (!activeSnap) {
+    state.activeDashboardSnapshot = null;
+    dashboardSections.forEach(section => { section.hidden = true; });
+    $('#dashboardEmptyState').hidden = false;
+    $('#lastUpdateBadge').textContent = `● ${I18N[currentLang].dashboardNoDataBadge} · ${state.globalDate}`;
+    return;
+  }
 
   state.activeDashboardSnapshot = activeSnap;
+  dashboardSections.forEach(section => { section.hidden = false; });
+  $('#dashboardEmptyState').hidden = true;
 
   const { burnout, dep, cog } = activeSnap;
   const bMeta = getRiskMeta(burnout);
   const dMeta = getRiskMeta(dep);
   const cMeta = getRiskMeta(cog);
 
-  const monthNames = {
-    '2026-12': currentLang === 'id' ? 'Desember 2026' : 'December 2026',
-    '2026-11': 'November 2026',
-    '2026-10': currentLang === 'id' ? 'Oktober 2026' : 'October 2026'
-  };
-  const sortNames = I18N[currentLang].sortOptions;
-
   $('#dashGreeting').textContent = currentLang === 'id'
-    ? `Halo ${state.user.nickname}, tampilan: ${monthNames[state.globalMonth]}`
-    : `Hi ${state.user.nickname}, viewing: ${monthNames[state.globalMonth]}`;
-  $('#lastUpdateBadge').textContent = `● ${activeSnap.fullDate} (${sortNames[state.globalSort]})`;
+    ? `Halo ${state.user.nickname}, tampilan: ${periodName}`
+    : `Hi ${state.user.nickname}, viewing: ${periodName}`;
+  $('#lastUpdateBadge').textContent = `● ${activeSnap.fullDate} (${periodName})`;
 
   $('#cardBurnout').style.setProperty('--c', bMeta.color);
   $('#badgeBurnout').textContent = bMeta.label;
@@ -2568,26 +3317,6 @@ function updateDashboardUI() {
   $('#subCog').textContent = `Snapshot: ${activeSnap.fullDate}`;
   $('#barCog').style.width = cog + '%';
   $('#barCog').style.background = cMeta.color;
-
-  // Grafik Tren
-  const chronoRecords = [...(state.monthlyRecords[state.globalMonth] || [])];
-  $('#trendSubtitle').textContent = `${monthNames[state.globalMonth]} · ${sortNames[state.globalSort]}`;
-  const ch = $('#ch');
-  const chDays = $('#chDays');
-  ch.innerHTML = '';
-  chDays.innerHTML = '';
-
-  chronoRecords.forEach(rec => {
-    const isHighlighted = rec.fullDate === activeSnap.fullDate;
-    ch.insertAdjacentHTML('beforeend',
-      `<div><i style="background:var(--rd);height:${rec.burnout}%"></i><i style="background:var(--b);height:${rec.dep}%"></i></div>`
-    );
-    chDays.insertAdjacentHTML('beforeend',
-      isHighlighted
-        ? `<b style="color:var(--b)">${rec.label}</b>`
-        : `<span>${rec.label}</span>`
-    );
-  });
 
   // Render 5 Faktor Inti SHAP
   $('#shapSubtitle').textContent = currentLang === 'id'
@@ -2626,16 +3355,25 @@ function updateDashboardUI() {
 
 $('#globalMonthFilter').addEventListener('change', e => {
   state.globalMonth = e.target.value;
+  syncDashboardDateBounds(true);
   updateDashboardUI();
   hideMascotBubble();
 });
 
 $('#globalSortFilter').addEventListener('change', e => {
   state.globalSort = e.target.value;
+  $('#monthFilterWrap').hidden = state.globalSort !== 'month';
+  syncDashboardDateBounds(true);
   updateDashboardUI();
   hideMascotBubble();
 });
 
+$('#globalDateFilter').addEventListener('change', e => {
+  state.globalDate = e.target.value;
+  syncDashboardDateBounds();
+  updateDashboardUI();
+  hideMascotBubble();
+});
 /* ==================== SIMULASI COUNTERFACTUAL (DiCE) 3 MODE ==================== */
 const DICE_PRESETS = {
   balanced: { name: 'Seimbang (Balanced)', sleep: 7.5, focus: 7.5, breaks: 5 },
@@ -2859,6 +3597,89 @@ $('#btnStartFromHome').addEventListener('click', () => {
 });
 
 /* ==================== AUTHENTICATION LOGIC ==================== */
+const usernamePattern = /^[A-Za-z0-9_]{3,30}$/;
+const usernameCheckTimers = new WeakMap();
+
+function suggestUsername(name) {
+  const base = name.normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9_]/g, '')
+    .replace(/_+/g, '_')
+    .replace(/^_+|_+$/g, '') || 'user';
+  const suffix = String(Math.floor(Math.random() * 9000) + 1000);
+  return `${base.slice(0, 25)}_${suffix}`;
+}
+
+async function checkUsernameAvailability(input, statusElement, { noAuth = false, allowCurrent = false } = {}) {
+  clearTimeout(usernameCheckTimers.get(input));
+  const username = input.value.trim();
+  const normalized = username.toLowerCase();
+  if (!usernamePattern.test(username)) {
+    input.dataset.usernameAvailable = 'false';
+    setUsernameAvailabilityStatus(statusElement, 'invalid');
+    return false;
+  }
+  if (allowCurrent && state.user.username && normalized === state.user.username.toLowerCase()) {
+    input.dataset.usernameAvailable = 'true';
+    setUsernameAvailabilityStatus(statusElement, 'current');
+    return true;
+  }
+
+  const requestId = String(Number(input.dataset.usernameRequestId || 0) + 1);
+  input.dataset.usernameRequestId = requestId;
+  input.dataset.usernameAvailable = 'false';
+  setUsernameAvailabilityStatus(statusElement, 'checking');
+  try {
+    const result = await apiRequest(
+      `/api/auth/username-availability?username=${encodeURIComponent(username)}`,
+      { noAuth }
+    );
+    if (
+      input.dataset.usernameRequestId !== requestId
+      || input.value.trim().toLowerCase() !== normalized
+    ) return false;
+    const available = Boolean(result.available);
+    input.dataset.usernameAvailable = String(available);
+    setUsernameAvailabilityStatus(statusElement, available ? 'available' : 'unavailable');
+    return available;
+  } catch (error) {
+    if (input.dataset.usernameRequestId === requestId) {
+      input.dataset.usernameAvailable = 'false';
+      statusElement.dataset.errorDetails = error.message;
+      setUsernameAvailabilityStatus(statusElement, 'error');
+    }
+    return false;
+  }
+}
+
+function scheduleUsernameAvailability(input, statusElement, options) {
+  clearTimeout(usernameCheckTimers.get(input));
+  if (options.allowCurrent && state.user.username
+    && input.value.trim().toLowerCase() === state.user.username.toLowerCase()) {
+    void checkUsernameAvailability(input, statusElement, options);
+    return;
+  }
+  if (!usernamePattern.test(input.value.trim())) {
+    input.dataset.usernameAvailable = 'false';
+    setUsernameAvailabilityStatus(statusElement, input.value.trim() ? 'invalid' : 'idle');
+    return;
+  }
+  setUsernameAvailabilityStatus(statusElement, 'checking');
+  usernameCheckTimers.set(input, setTimeout(() => {
+    void checkUsernameAvailability(input, statusElement, options);
+  }, 350));
+}
+
+function setSignupUsernameSuggestion() {
+  const name = $('#r2').value.trim() || $('#r1').value.trim();
+  if (!name) return;
+  const input = $('#rUsername');
+  input.dataset.autogenerated = 'true';
+  input.value = suggestUsername(name);
+  scheduleUsernameAvailability(input, $('#signupUsernameStatus'), { noAuth: true });
+}
+
 const switchAuthTab = isLogin => {
   $('#authTabs').hidden = false;
   $('#t1').classList.toggle('on', isLogin);
@@ -2871,12 +3692,38 @@ const switchAuthTab = isLogin => {
 $('#t1').onclick = () => switchAuthTab(true);
 $('#t2').onclick = () => switchAuthTab(false);
 
+$('#rUsername').addEventListener('input', () => {
+  $('#rUsername').dataset.manuallyEdited = 'true';
+  scheduleUsernameAvailability($('#rUsername'), $('#signupUsernameStatus'), { noAuth: true });
+});
+let signupSuggestionTimer = null;
+['#r1', '#r2'].forEach(selector => {
+  $(selector).addEventListener('input', () => {
+    if ($('#rUsername').dataset.manuallyEdited === 'true') return;
+    clearTimeout(signupSuggestionTimer);
+    signupSuggestionTimer = setTimeout(setSignupUsernameSuggestion, 250);
+  });
+});
+$('#btnGenerateSignupUsername').addEventListener('click', () => {
+  $('#rUsername').dataset.manuallyEdited = 'false';
+  setSignupUsernameSuggestion();
+});
+$('#profileUsername').addEventListener('input', () => {
+  scheduleUsernameAvailability($('#profileUsername'), $('#profileUsernameStatus'), { allowCurrent: true });
+});
+$('#btnGenerateProfileUsername').addEventListener('click', () => {
+  const input = $('#profileUsername');
+  input.value = suggestUsername(state.user.nickname || state.user.fullName || 'user');
+  scheduleUsernameAvailability(input, $('#profileUsernameStatus'), { allowCurrent: true });
+});
+
 $('#btnOpenForgot').addEventListener('click', () => {
   $('#authTabs').hidden = true;
   $('#fin').hidden = true;
   $('#fup').hidden = true;
   $('#fforgot').hidden = false;
-  $('#fpEmail').value = $('#e1').value.trim();
+  const identifier = $('#e1').value.trim();
+  $('#fpEmail').value = identifier.includes('@') ? identifier : '';
   gsap.from('#fforgot', { opacity: 0, y: 12, duration: 0.35 });
 });
 
@@ -2928,16 +3775,25 @@ $('#fforgot').addEventListener('submit', e => {
 });
 
 function applyUserProfileToUI() {
-  const { fullName, nickname, email, role } = state.user;
+  const { fullName, nickname, username, email, role, phoneNumber, age, city } = state.user;
   const verificationStatus = $('#accountVerificationStatus');
   const initials = fullName.split(' ').map(w => w[0]).slice(0, 2).join('').toUpperCase() || 'NR';
   $('#welcomeTitle').textContent = `Halo, ${nickname}! Aku Nara.`;
   $('#settingsName').textContent = nickname;
   $('#settingsFullName').textContent = fullName;
+  $('#settingsUsername').textContent = username ? `@${username}` : '';
+  $('#settingsUsername').hidden = !username;
   $('#settingsRole').textContent = role;
   $('#settingsInitial').textContent = initials;
+  renderProfileAvatar();
   $('#pa').value = fullName;
   $('#pb2').value = nickname;
+  $('#profileUsername').value = username || '';
+  $('#profileUsername').dataset.usernameAvailable = username ? 'true' : 'false';
+  setUsernameAvailabilityStatus($('#profileUsernameStatus'), username ? 'current' : 'idle');
+  $('#profilePhone').value = phoneNumber || '';
+  $('#profileAge').value = age ?? '';
+  $('#profileCity').value = city || '';
   $('#securityEmailValue').textContent = email;
   $('#pd').value = role;
   verificationStatus.textContent = state.user.accountVerified
@@ -2945,13 +3801,105 @@ function applyUserProfileToUI() {
     : I18N[currentLang].profileNotVerified;
   verificationStatus.className = state.user.accountVerified ? 'pill ok' : 'pill wn';
   $('#btnVerifyAccount').hidden = state.user.accountVerified;
+  $('#btnVerifyAccount').disabled = Boolean(state.user.pendingEmail);
+  $('#btnStartEmailChange').disabled = Boolean(state.user.pendingEmail);
+  $('#pendingEmailNotice').hidden = !state.user.pendingEmail;
+  $('#pendingEmailNotice').textContent = state.user.pendingEmail
+    ? I18N[currentLang].pendingEmailNotice.replace('{email}', state.user.pendingEmail)
+    : '';
+  renderAccountDeletionStatus();
   $('#chatWelcomeMsg').textContent = `Hai ${nickname}! Aku sudah melihat hasil asesmen harianmu. Kalau ada beban pikiran, rasa lelah, atau keluhan baru hari ini, ceritakan saja di sini supaya data dan skormu ter-update otomatis ya.`;
+}
+
+let accountDeletionCountdownTimer = null;
+
+function renderAccountDeletionStatus() {
+  const scheduledFor = state.user.accountDeletionScheduledFor;
+  const status = $('#accountDeletionStatus');
+  status.hidden = !scheduledFor;
+  $('#accountDeletionCountdown').hidden = !scheduledFor;
+  $('#btnCancelScheduledDeletion').hidden = !scheduledFor;
+  $('#btnOpenDeleteAccount').hidden = Boolean(scheduledFor);
+  if (!scheduledFor) {
+    status.textContent = '';
+    if (accountDeletionCountdownTimer !== null) {
+      clearInterval(accountDeletionCountdownTimer);
+      accountDeletionCountdownTimer = null;
+    }
+    return;
+  }
+  const locale = currentLang === 'id' ? 'id-ID' : 'en-US';
+  const deadline = new Date(scheduledFor).toLocaleString(locale, {
+    dateStyle: 'long',
+    timeStyle: 'short'
+  });
+  status.textContent = I18N[currentLang].deleteScheduledStatus.replace('{date}', deadline);
+  updateAccountDeletionCountdown();
+  if (accountDeletionCountdownTimer === null) {
+    accountDeletionCountdownTimer = setInterval(updateAccountDeletionCountdown, 1000);
+  }
+}
+
+function updateAccountDeletionCountdown() {
+  const scheduledFor = state.user.accountDeletionScheduledFor;
+  if (!scheduledFor) return;
+  const remainingSeconds = Math.max(0, Math.ceil((new Date(scheduledFor).getTime() - Date.now()) / 1000));
+  const days = Math.floor(remainingSeconds / 86400);
+  const hours = Math.floor((remainingSeconds % 86400) / 3600);
+  const minutes = Math.floor((remainingSeconds % 3600) / 60);
+  const seconds = remainingSeconds % 60;
+  $('#deleteCountdownDays').textContent = String(days).padStart(2, '0');
+  $('#deleteCountdownHours').textContent = String(hours).padStart(2, '0');
+  $('#deleteCountdownMinutes').textContent = String(minutes).padStart(2, '0');
+  $('#deleteCountdownSeconds').textContent = String(seconds).padStart(2, '0');
+  const deadlineReached = remainingSeconds === 0;
+  $('#btnCancelScheduledDeletion').disabled = deadlineReached;
+  if (deadlineReached) {
+    $('#accountDeletionStatus').textContent = I18N[currentLang].deleteDeadlineReached;
+  }
+}
+
+function renderProfileAvatar() {
+  [
+    ['settingsAvatarImage', 'settingsInitial'],
+    ['profileAvatarImage', 'profileAvatarInitial']
+  ].forEach(([imageId, initialId]) => {
+    const image = $(`#${imageId}`);
+    const initial = $(`#${initialId}`);
+    if (state.user.avatarUrl) {
+      image.src = state.user.avatarUrl;
+      image.hidden = false;
+      initial.hidden = true;
+    } else {
+      image.removeAttribute('src');
+      image.hidden = true;
+      initial.hidden = false;
+    }
+  });
+}
+
+async function loadProfileAvatar() {
+  const avatarPath = state.user.avatarPath;
+  if (!avatarPath) {
+    state.user.avatarUrl = '';
+    renderProfileAvatar();
+    return;
+  }
+
+  try {
+    const result = await apiRequest('/api/profile/avatar-url');
+    if (state.user.avatarPath !== avatarPath) return;
+    state.user.avatarUrl = result.url || '';
+    renderProfileAvatar();
+  } catch (error) {
+    toast(`Foto profil gagal dimuat: ${error.message}`);
+  }
 }
 
 // Masuk -> Langsung ke Dashboard Utama
 $('#fin').addEventListener('submit', async e => {
   e.preventDefault();
-  const email = $('#e1').value.trim();
+  const identifier = $('#e1').value.trim();
   const pass = $('#p1').value;
   const submit = $('#btnLoginSubmit');
   submit.disabled = true;
@@ -2959,7 +3907,7 @@ $('#fin').addEventListener('submit', async e => {
     const account = await apiRequest('/api/auth/login', {
       method: 'POST',
       noAuth: true,
-      body: { email, password: pass }
+      body: { identifier, password: pass }
     });
     saveAuthSession(account);
     applyAccountData(account);
@@ -2978,12 +3926,24 @@ $('#fup').addEventListener('submit', async e => {
   const submit = $('#btnRegSubmit');
   submit.disabled = true;
   try {
+    const usernameAvailable = await checkUsernameAvailability(
+      $('#rUsername'),
+      $('#signupUsernameStatus'),
+      { noAuth: true }
+    );
+    if (!usernameAvailable) {
+      const stateName = $('#signupUsernameStatus').dataset.state;
+      throw new Error(stateName === 'error'
+        ? $('#signupUsernameStatus').textContent
+        : I18N[currentLang].usernameMustBeAvailable);
+    }
     const account = await apiRequest('/api/auth/register', {
       method: 'POST',
       noAuth: true,
       body: {
         full_name: $('#r1').value.trim(),
         nickname: $('#r2').value.trim(),
+        username: $('#rUsername').value.trim(),
         email: $('#r3').value.trim(),
         password: $('#r4').value,
         role_category: $('#r5').value || 'Lainnya'
@@ -3111,7 +4071,10 @@ function showMascotCommentForSection(sec) {
   } else if (sec === 'cognitive') {
     text = `<strong>Nara:</strong> Kelelahan kognitifmu di angka <strong>${snap.cog}%</strong> dengan durasi fokus <b>${snap.focus.toFixed(1)} jam</b>. Jeda singkat sangat membantu kejernihan pikiran.`;
   } else if (sec === 'trend') {
-    text = `<strong>Nara:</strong> Kamu sedang melihat grafik tren <b>${$('#globalMonthFilter').selectedOptions[0].text}</b>. Gunakan filter di atas untuk membandingkan periode lainnya!`;
+    const period = state.globalSort === 'month'
+      ? $('#globalMonthFilter').selectedOptions[0].text
+      : $('#globalSortFilter').selectedOptions[0].text;
+    text = `<strong>Nara:</strong> Kamu sedang melihat grafik tren <b>${period}</b>. Gunakan filter di atas untuk membandingkan periode lainnya!`;
   } else if (sec === 'shap') {
     const topFactor = computeCoreFiveShapFactors(snap)[0];
     text = `<strong>Nara:</strong> Dari 5 faktor utama yang diukur, pendorong risiko terbesar saat ini adalah <b>${topFactor.name}</b> (${topFactor.impact > 0 ? '+' : ''}${topFactor.impact}%).`;
@@ -3194,14 +4157,8 @@ mascotWrap.addEventListener('pointerup', e => {
 });
 
 /* ==================== REAL-TIME CLOSED-LOOP AI CHAT ==================== */
-let notifTimer = null;
 function showMicroNotif(msg) {
-  const el = $('#chatMicroNotif');
-  if (!el) return;
-  el.textContent = msg;
-  el.classList.add('show');
-  clearTimeout(notifTimer);
-  notifTimer = setTimeout(() => el.classList.remove('show'), 4200);
+  toast(msg);
 }
 
 function escapeHtml(str) {
@@ -3264,9 +4221,11 @@ function generateValidatedClosedLoopResponse(userMsg) {
   }
 
   state.globalMonth = TODAY_KEY.slice(0, 7);
-  state.globalSort = 'latest';
-  $('#globalMonthFilter').value = '2026-12';
-  $('#globalSortFilter').value = 'latest';
+  state.globalSort = 'last7';
+  state.globalMonth = TODAY_KEY.slice(0, 7);
+  $('#globalMonthFilter').value = state.globalMonth;
+  $('#globalSortFilter').value = 'last7';
+  $('#monthFilterWrap').hidden = true;
 
   runXgboostInference(distressDelta);
 
@@ -3331,8 +4290,110 @@ $$('#chatQuickPrompts .chat-qp-btn').forEach(btn => {
 });
 
 /* ==================== PROFILE & UPDATE PASSWORD ==================== */
-$('#btnSettingsProfile').addEventListener('click', () => go('prof'));
+$$('[data-category-picker]').forEach(picker => {
+  const input = picker.querySelector('input');
+  const list = picker.querySelector('.category-options');
+  const options = [...picker.querySelectorAll('[data-category-option]')];
+  const positionList = () => {
+    const inputRect = input.getBoundingClientRect();
+    const nav = $('#nav');
+    const bottomLimit = nav && !nav.hidden ? nav.getBoundingClientRect().top : window.innerHeight;
+    const spaceBelow = Math.max(0, bottomLimit - inputRect.bottom - 8);
+    const spaceAbove = Math.max(0, inputRect.top - 8);
+    const placeAbove = spaceBelow < 190 && spaceAbove > spaceBelow;
+    const availableSpace = placeAbove ? spaceAbove : spaceBelow;
+    list.dataset.placement = placeAbove ? 'above' : 'below';
+    list.style.maxHeight = `${Math.max(60, Math.min(210, availableSpace))}px`;
+  };
+  const setOpen = open => {
+    if (open) positionList();
+    list.hidden = !open;
+    input.setAttribute('aria-expanded', String(open));
+  };
+
+  input.addEventListener('focus', () => setOpen(true));
+  input.addEventListener('click', () => setOpen(true));
+  input.addEventListener('keydown', event => {
+    if (event.key === 'Escape' || event.key === 'Tab') {
+      setOpen(false);
+    } else if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+      event.preventDefault();
+      setOpen(true);
+      const option = event.key === 'ArrowDown' ? options[0] : options[options.length - 1];
+      option.focus();
+    }
+  });
+
+  options.forEach((option, index) => {
+    option.addEventListener('click', () => {
+      input.value = option.dataset.categoryOption;
+      input.focus();
+      setOpen(false);
+    });
+    option.addEventListener('keydown', event => {
+      if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+        event.preventDefault();
+        const direction = event.key === 'ArrowDown' ? 1 : -1;
+        options[(index + direction + options.length) % options.length].focus();
+      } else if (event.key === 'Escape') {
+        input.focus();
+        setOpen(false);
+      }
+    });
+  });
+
+  document.addEventListener('click', event => {
+    if (!picker.contains(event.target)) setOpen(false);
+  });
+  window.addEventListener('resize', () => {
+    if (!list.hidden) positionList();
+  });
+});
+
 $('#btnSettingsSecurity').addEventListener('click', () => go('security'));
+
+$$('.profile-avatar-button').forEach(button => {
+  button.addEventListener('click', event => {
+    event.stopPropagation();
+    $('#profileAvatarInput').click();
+  });
+});
+
+$('#profileAvatarInput').addEventListener('change', async event => {
+  const input = event.currentTarget;
+  const file = input.files[0];
+  if (!file) return;
+
+  if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
+    toast('Gunakan foto berformat JPG, PNG, atau WebP.');
+    input.value = '';
+    return;
+  }
+  if (file.size > 5 * 1024 * 1024) {
+    toast('Ukuran foto maksimal 5 MB.');
+    input.value = '';
+    return;
+  }
+
+  const avatarButtons = $$('.profile-avatar-button');
+  avatarButtons.forEach(button => { button.disabled = true; });
+  try {
+    const result = await apiRequest('/api/profile/avatar', {
+      method: 'POST',
+      headers: { 'Content-Type': file.type },
+      rawBody: file
+    });
+    state.user.avatarPath = result.avatar_path;
+    state.user.avatarUrl = result.url;
+    renderProfileAvatar();
+    toast('Foto profil berhasil diperbarui.');
+  } catch (error) {
+    toast(`Foto profil gagal diubah: ${error.message}`);
+  } finally {
+    avatarButtons.forEach(button => { button.disabled = false; });
+    input.value = '';
+  }
+});
 
 $('#btnOpenEmailVerification').addEventListener('click', () => {
   const panel = $('#emailVerificationPanel');
@@ -3358,37 +4419,144 @@ $('#btnOpenPasswordSettings').addEventListener('click', () => {
 
 $('#pf').addEventListener('submit', async e => {
   e.preventDefault();
+  const submit = $('#btnSaveIdentity');
+  submit.disabled = true;
   try {
+    const usernameAvailable = await checkUsernameAvailability(
+      $('#profileUsername'),
+      $('#profileUsernameStatus'),
+      { allowCurrent: true }
+    );
+    if (!usernameAvailable) {
+      const stateName = $('#profileUsernameStatus').dataset.state;
+      throw new Error(stateName === 'error'
+        ? $('#profileUsernameStatus').textContent
+        : I18N[currentLang].usernameMustBeAvailable);
+    }
     const profile = await apiRequest('/api/profile', {
       method: 'PATCH',
       body: {
         full_name: $('#pa').value.trim(),
         nickname: $('#pb2').value.trim(),
-        role_category: $('#pd').value
+        role_category: $('#pd').value,
+        username: $('#profileUsername').value.trim(),
+        phone_number: $('#profilePhone').value.trim() || null,
+        age: $('#profileAge').value ? Number($('#profileAge').value) : null,
+        city: $('#profileCity').value.trim() || null
       }
     });
     state.user.fullName = profile.full_name;
     state.user.nickname = profile.nickname;
+    state.user.username = profile.username;
     state.user.role = profile.role_category;
+    state.user.phoneNumber = profile.phone_number || '';
+    state.user.age = profile.age ?? null;
+    state.user.city = profile.city || '';
     applyUserProfileToUI();
     toast('Perubahan identitas berhasil disimpan');
   } catch (error) {
     toast(`Profil gagal disimpan: ${error.message}`);
+  } finally {
+    submit.disabled = false;
   }
 });
 
-$('#btnVerifyAccount').addEventListener('click', async () => {
-  const button = $('#btnVerifyAccount');
+let emailChangeMode = false;
+
+async function sendEmailVerificationOtp() {
+  const button = $('#btnSendEmailOtp');
   button.disabled = true;
   try {
-    const result = await apiRequest('/api/profile/verify', { method: 'POST' });
+    const result = await apiRequest('/api/profile/email-verification/request', { method: 'POST' });
+    $('#emailOtpForm').hidden = false;
+    $('#btnSendEmailOtp').hidden = true;
+    $('#emailOtpInput').value = '';
+    toast(`${I18N[currentLang].emailOtpSentToast}${result.email}`);
+    $('#emailOtpInput').focus();
+  } catch (error) {
+    if (emailChangeMode) $('#btnSendEmailOtp').hidden = false;
+    toast(`${I18N[currentLang].accountVerificationError}${error.message}`);
+  } finally {
+    button.disabled = false;
+  }
+}
+
+$('#btnVerifyAccount').addEventListener('click', () => {
+  emailChangeMode = false;
+  $('#emailOtpSection').hidden = false;
+  $('#btnSendEmailOtp').hidden = true;
+  $('#emailOtpForm').hidden = true;
+  $('#emailChangeForm').hidden = true;
+  sendEmailVerificationOtp();
+});
+
+$('#btnStartEmailChange').addEventListener('click', () => {
+  emailChangeMode = true;
+  $('#emailOtpSection').hidden = false;
+  $('#btnSendEmailOtp').hidden = true;
+  $('#emailOtpForm').hidden = true;
+  $('#emailChangeForm').hidden = true;
+  sendEmailVerificationOtp();
+});
+
+$('#btnSendEmailOtp').addEventListener('click', sendEmailVerificationOtp);
+
+$('#emailOtpForm').addEventListener('submit', async event => {
+  event.preventDefault();
+  const button = $('#btnVerifyEmailOtp');
+  button.disabled = true;
+  try {
+    const result = await apiRequest('/api/profile/email-verification/verify', {
+      method: 'POST',
+      body: {
+        token: $('#emailOtpInput').value.trim(),
+        for_email_change: emailChangeMode
+      }
+    });
     state.user.accountVerified = Boolean(result.account_verified);
     applyUserProfileToUI();
+    $('#emailOtpForm').hidden = true;
+    if (emailChangeMode) {
+      $('#emailChangeForm').hidden = false;
+      $('#newEmailInput').focus();
+    } else {
+      $('#emailOtpSection').hidden = true;
+    }
     toast(I18N[currentLang].accountVerifiedToast);
   } catch (error) {
     toast(`${I18N[currentLang].accountVerificationError}${error.message}`);
   } finally {
-    if (!state.user.accountVerified) button.disabled = false;
+    button.disabled = false;
+  }
+});
+
+$('#emailChangeForm').addEventListener('submit', async event => {
+  event.preventDefault();
+  const button = $('#btnSubmitEmailChange');
+  button.disabled = true;
+  try {
+    const result = await apiRequest('/api/profile/email-change', {
+      method: 'POST',
+      body: {
+        new_email: $('#newEmailInput').value.trim(),
+        refresh_token: apiRefreshToken
+      }
+    });
+    state.user.email = result.email;
+    state.user.pendingEmail = result.pending_email || '';
+    state.user.accountVerified = false;
+    applyUserProfileToUI();
+    $('#emailOtpSection').hidden = true;
+    $('#emailChangeForm').hidden = true;
+    $('#newEmailInput').value = '';
+    emailChangeMode = false;
+    toast(result.confirmation_required
+      ? I18N[currentLang].emailChangePendingToast
+      : I18N[currentLang].emailChangeSuccessToast);
+  } catch (error) {
+    toast(`${I18N[currentLang].emailChangeError}${error.message}`);
+  } finally {
+    button.disabled = false;
   }
 });
 
@@ -3397,14 +4565,14 @@ $$('[data-password-toggle]').forEach(button => {
     const input = document.getElementById(button.dataset.passwordToggle);
     const visible = input.type === 'password';
     input.type = visible ? 'text' : 'password';
-    button.textContent = visible ? I18N[currentLang].hidePassword : I18N[currentLang].showPassword;
-    button.setAttribute('aria-label', button.textContent);
+    updatePasswordToggle(button, input);
   });
 });
 
 $('#btnOpenDeleteAccount').addEventListener('click', () => {
   $('#deleteConfirmInput').value = '';
-  $('#btnConfirmDeleteAccount').disabled = true;
+  $('#deletePasswordInput').value = '';
+  updateDeleteSubmitState();
   $('#deleteAccountDialog').showModal();
   $('#deleteConfirmInput').focus();
 });
@@ -3413,35 +4581,63 @@ $('#btnCancelDeleteAccount').addEventListener('click', () => {
   $('#deleteAccountDialog').close();
 });
 
-$('#deleteConfirmInput').addEventListener('input', () => {
+function updateDeleteSubmitState() {
   const phrase = I18N[currentLang].deletePhrase;
-  $('#btnConfirmDeleteAccount').disabled =
-    $('#deleteConfirmInput').value.trim().toUpperCase() !== phrase;
-});
+  $('#btnConfirmDeleteAccount').disabled = Boolean(state.user.accountDeletionScheduledFor)
+    || $('#deleteConfirmInput').value.trim().toUpperCase() !== phrase
+    || !$('#deletePasswordInput').value;
+}
+
+$('#deleteConfirmInput').addEventListener('input', updateDeleteSubmitState);
+$('#deletePasswordInput').addEventListener('input', updateDeleteSubmitState);
 
 $('#deleteAccountForm').addEventListener('submit', async e => {
   e.preventDefault();
   const dialog = $('#deleteAccountDialog');
   const input = $('#deleteConfirmInput');
+  const passwordInput = $('#deletePasswordInput');
   const submit = $('#btnConfirmDeleteAccount');
-  if (input.value.trim().toUpperCase() !== I18N[currentLang].deletePhrase) return;
+  if (
+    input.value.trim().toUpperCase() !== I18N[currentLang].deletePhrase
+    || !passwordInput.value
+  ) return;
 
   submit.disabled = true;
   try {
-    await apiRequest('/api/auth/account', { method: 'DELETE' });
+    const result = await apiRequest('/api/auth/account', {
+      method: 'DELETE',
+      body: { current_password: passwordInput.value }
+    });
+    state.user.accountDeletionScheduledFor = result.scheduled_for;
+    applyUserProfileToUI();
     dialog.close();
-    clearAuthSession();
-    state.isLoggedIn = false;
-    state.checkedInDate = null;
-    state.user.accountVerified = false;
-    go('home');
-    toast(I18N[currentLang].deleteSuccess);
+    input.value = '';
+    passwordInput.value = '';
+    const locale = currentLang === 'id' ? 'id-ID' : 'en-US';
+    const deadline = new Date(result.scheduled_for).toLocaleString(locale, {
+      dateStyle: 'long',
+      timeStyle: 'short'
+    });
+    toast(`${I18N[currentLang].deleteScheduledToast}${deadline}`);
   } catch (error) {
     toast(`${I18N[currentLang].deleteError}${error.message}`);
   } finally {
-    if (dialog.open) {
-      submit.disabled = input.value.trim().toUpperCase() !== I18N[currentLang].deletePhrase;
-    }
+    if (dialog.open) updateDeleteSubmitState();
+  }
+});
+
+$('#btnCancelScheduledDeletion').addEventListener('click', async () => {
+  const button = $('#btnCancelScheduledDeletion');
+  button.disabled = true;
+  try {
+    await apiRequest('/api/auth/account/deletion/cancel', { method: 'POST' });
+    state.user.accountDeletionScheduledFor = null;
+    applyUserProfileToUI();
+    toast(I18N[currentLang].cancelDeletionSuccess);
+  } catch (error) {
+    toast(`${I18N[currentLang].cancelDeletionError}${error.message}`);
+  } finally {
+    button.disabled = Boolean(state.user.accountDeletionScheduledFor);
   }
 });
 
@@ -3465,10 +4661,10 @@ $('#passUpdateForm').addEventListener('submit', async e => {
       body: { old_password: oldPassword, new_password: newPassword }
     });
     $('#passUpdateForm').reset();
-    $$('[data-password-toggle]').forEach(button => {
-      document.getElementById(button.dataset.passwordToggle).type = 'password';
-      button.textContent = I18N[currentLang].showPassword;
-      button.setAttribute('aria-label', button.textContent);
+    $$('#passUpdateForm [data-password-toggle]').forEach(button => {
+      const input = document.getElementById(button.dataset.passwordToggle);
+      input.type = 'password';
+      updatePasswordToggle(button, input);
     });
     toast(I18N[currentLang].passwordUpdated);
   } catch (error) {

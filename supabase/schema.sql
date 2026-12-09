@@ -3,10 +3,66 @@ create table if not exists public.profiles (
   id uuid primary key default gen_random_uuid(),
   full_name text not null,
   nickname text not null,
+  username text not null,
   email text unique not null,
   role_category text not null default 'Software Engineer',
+  phone_number text,
+  age integer,
+  city text,
+  avatar_path text,
+  email_verified_at timestamptz,
+  email_change_verified_at timestamptz,
+  pending_email text,
+  account_deletion_requested_at timestamptz,
+  account_deletion_scheduled_for timestamptz,
   created_at timestamptz not null default now()
 );
+
+alter table public.profiles
+  add column if not exists phone_number text,
+  add column if not exists age integer,
+  add column if not exists city text,
+  add column if not exists username text,
+  add column if not exists avatar_path text,
+  add column if not exists email_verified_at timestamptz,
+  add column if not exists email_change_verified_at timestamptz,
+  add column if not exists pending_email text,
+  add column if not exists account_deletion_requested_at timestamptz,
+  add column if not exists account_deletion_scheduled_for timestamptz;
+
+update public.profiles
+set username =
+  coalesce(
+    nullif(
+      left(
+        trim(both '_' from regexp_replace(lower(split_part(email, '@', 1)), '[^a-z0-9_]+', '_', 'g')),
+        13
+      ),
+      ''
+    ),
+    'user'
+  )
+  || '_' || substr(replace(id::text, '-', ''), 1, 16)
+where username is null or btrim(username) = '';
+
+alter table public.profiles
+  alter column username set not null;
+
+create unique index if not exists profiles_username_lower_idx
+  on public.profiles (lower(username));
+
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values (
+  'profile-avatars',
+  'profile-avatars',
+  false,
+  5242880,
+  array['image/jpeg', 'image/png', 'image/webp']
+)
+on conflict (id) do update
+set public = false,
+    file_size_limit = excluded.file_size_limit,
+    allowed_mime_types = excluded.allowed_mime_types;
 
 do $$
 begin

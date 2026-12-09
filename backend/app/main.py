@@ -1,33 +1,32 @@
-from datetime import date
+import hmac
+import os
+import re
+from datetime import date, datetime, timedelta, timezone
 from typing import Any
 
-from fastapi import Depends, FastAPI, Header, HTTPException
+from fastapi import Depends, FastAPI, Header, HTTPException, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
 from gotrue.errors import AuthApiError
 from httpx import HTTPError
 from postgrest.exceptions import APIError
 from pydantic import BaseModel, Field
+from storage3.utils import StorageException
 from typing import List, Optional
 
 from .irt_engine import compute_prior_theta, select_next_item, update_theta_and_stop
 from .ml_engine import predict_risk_scores, generate_counterfactuals, closed_loop_chat_step
 from .supabase_service import (
     get_auth_client,
+    create_auth_client,
     get_database_client,
     serialize_auth_session,
     user_profile,
 )
 
 app = FastAPI(title="NARA Cognitive Health API", version="1.0.0")
-
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=["*"],
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
-
+PROFILE_AVATAR_BUCKET = "profile-avatars"
+PROFILE_AVATAR_MAX_BYTES = 5 * 1024 * 1024
+PROFILE_AVATAR_URL_TTL_SECONDS = 24 * 60 * 60
 
 class IrtStartRequest(BaseModel):
     sleep_hours: float
@@ -57,7 +56,7 @@ class PredictRequest(BaseModel):
 
 class ChatRequest(BaseModel):
     message: str
-    nickname: str = "Fikry"
+    nickname: str = "kamu"
     lang: str = "id"
     sleep_hours: float = 6.0
     current_burnout: int = 70
@@ -71,8 +70,15 @@ class AuthRequest(BaseModel):
     password: str
 
 
+class LoginRequest(BaseModel):
+    identifier: Optional[str] = Field(default=None, min_length=1, max_length=254)
+    email: Optional[str] = Field(default=None, min_length=1, max_length=254)
+    password: str = Field(min_length=1)
+
+
 class RegisterRequest(AuthRequest):
     password: str = Field(min_length=8)
+    username: str = Field(min_length=3, max_length=30, pattern=r"^[A-Za-z0-9_]{3,30}$")
     full_name: str
     nickname: str
     role_category: str
@@ -82,6 +88,29 @@ class ProfileUpdateRequest(BaseModel):
     full_name: str
     nickname: str
     role_category: str
+    username: Optional[str] = Field(
+        default=None,
+        min_length=3,
+        max_length=30,
+        pattern=r"^[A-Za-z0-9_]{3,30}$",
+    )
+    phone_number: Optional[str] = Field(default=None, max_length=32)
+    age: Optional[int] = Field(default=None, ge=1, le=120)
+    city: Optional[str] = Field(default=None, max_length=100)
+
+
+class EmailOtpVerificationRequest(BaseModel):
+    token: str = Field(min_length=6, max_length=8, pattern=r"^\d+$")
+    for_email_change: bool = False
+
+
+class EmailChangeRequest(BaseModel):
+    new_email: str = Field(min_length=3, max_length=254)
+    refresh_token: str = Field(min_length=1)
+
+
+class AccountDeletionRequest(BaseModel):
+    current_password: str = Field(min_length=1)
 
 
 class PasswordResetRequest(BaseModel):
@@ -131,6 +160,37 @@ def _database_data(query: Any) -> Any:
         raise HTTPException(status_code=502, detail="Could not reach Supabase database") from exc
 
 
+def _validate_profile_avatar(content_type: str, image_data: bytes) -> None:
+    if content_type not in {"image/jpeg", "image/png", "image/webp"}:
+        raise HTTPException(status_code=415, detail="Profile photos must be JPG, PNG, or WebP images")
+    is_valid_image = (
+        (content_type == "image/jpeg" and image_data.startswith(b"\xff\xd8\xff"))
+        or (content_type == "image/png" and image_data.startswith(b"\x89PNG\r\n\x1a\n"))
+        or (
+            content_type == "image/webp"
+            and len(image_data) >= 12
+            and image_data[:4] == b"RIFF"
+            and image_data[8:12] == b"WEBP"
+        )
+    )
+    if not image_data or not is_valid_image:
+        raise HTTPException(status_code=400, detail="The uploaded file is not a valid supported image")
+
+
+def _create_profile_avatar_url(path: str) -> str:
+    try:
+        signed_url = get_database_client().storage.from_(PROFILE_AVATAR_BUCKET).create_signed_url(
+            path,
+            PROFILE_AVATAR_URL_TTL_SECONDS,
+        )
+    except (StorageException, HTTPError) as exc:
+        raise HTTPException(status_code=502, detail="Could not create a private profile photo URL") from exc
+    url = signed_url.get("signedURL") or signed_url.get("signedUrl")
+    if not url:
+        raise HTTPException(status_code=502, detail="Supabase did not return a profile photo URL")
+    return url
+
+
 def _current_user(authorization: str = Header(...)) -> tuple[Any, dict[str, Any]]:
     scheme, _, access_token = authorization.partition(" ")
     if scheme.lower() != "bearer" or not access_token:
@@ -147,10 +207,30 @@ def _current_user(authorization: str = Header(...)) -> tuple[Any, dict[str, Any]
         profile = user_profile(response.user)
     except (APIError, HTTPError) as exc:
         raise HTTPException(status_code=502, detail="Could not load Supabase profile") from exc
+    _ensure_account_not_past_deletion(profile)
     return response.user, profile
 
 
+def _ensure_account_not_past_deletion(profile: dict[str, Any]) -> None:
+    scheduled_for = profile.get("account_deletion_scheduled_for")
+    if not scheduled_for:
+        return
+    try:
+        scheduled_at = (
+            scheduled_for
+            if isinstance(scheduled_for, datetime)
+            else datetime.fromisoformat(str(scheduled_for).replace("Z", "+00:00"))
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=500, detail="Invalid account deletion schedule") from exc
+    if scheduled_at.tzinfo is None:
+        scheduled_at = scheduled_at.replace(tzinfo=timezone.utc)
+    if scheduled_at <= datetime.now(timezone.utc):
+        raise HTTPException(status_code=403, detail="Account is scheduled for deletion")
+
+
 def _account_data(profile: dict[str, Any]) -> dict[str, Any]:
+    _ensure_account_not_past_deletion(profile)
     client = get_database_client()
     checkins = _database_data(
         client.table("daily_checkins")
@@ -185,13 +265,35 @@ def database_health():
 
 
 @app.post("/api/auth/login")
-def login(req: AuthRequest):
+def login(req: LoginRequest):
+    identifier = (req.identifier or req.email or "").strip()
+    if not identifier:
+        raise HTTPException(status_code=422, detail="Email or username is required")
+    if "@" in identifier:
+        email = identifier
+    elif re.fullmatch(r"[A-Za-z0-9_]{3,30}", identifier):
+        try:
+            matches = _database_data(
+                get_database_client()
+                .table("profiles")
+                .select("email")
+                .eq("username", identifier.lower())
+                .limit(1)
+            )
+        except RuntimeError as exc:
+            raise HTTPException(status_code=503, detail=str(exc)) from exc
+        if not matches:
+            raise HTTPException(status_code=401, detail="Username/email or password is incorrect")
+        email = matches[0]["email"]
+    else:
+        raise HTTPException(status_code=401, detail="Username/email or password is incorrect")
+
     try:
         response = get_auth_client().auth.sign_in_with_password(
-            {"email": req.email, "password": req.password}
+            {"email": email, "password": req.password}
         )
     except AuthApiError as exc:
-        raise HTTPException(status_code=401, detail="Email or password is incorrect") from exc
+        raise HTTPException(status_code=401, detail="Username/email or password is incorrect") from exc
     except RuntimeError as exc:
         raise HTTPException(status_code=503, detail=str(exc)) from exc
     if not response.user or not response.session:
@@ -204,16 +306,53 @@ def login(req: AuthRequest):
     return {**serialize_auth_session(response, profile), **account}
 
 
+@app.get("/api/auth/username-availability")
+def username_availability(
+    username: str = Query(min_length=3, max_length=30, pattern=r"^[A-Za-z0-9_]{3,30}$"),
+    authorization: Optional[str] = Header(default=None),
+):
+    normalized_username = username.lower()
+    current_profile = None
+    if authorization:
+        _, current_profile = _current_user(authorization)
+    try:
+        matches = _database_data(
+            get_database_client()
+            .table("profiles")
+            .select("id")
+            .eq("username", normalized_username)
+            .limit(1)
+        )
+    except RuntimeError as exc:
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
+    available = not any(
+        not current_profile or str(row["id"]) != str(current_profile["id"])
+        for row in matches
+    )
+    return {"username": normalized_username, "available": available}
+
+
 @app.post("/api/auth/register")
 def register(req: RegisterRequest):
     try:
-        created = get_database_client().auth.admin.create_user({
+        database_client = get_database_client()
+        username = req.username.lower()
+        existing_usernames = _database_data(
+            database_client.table("profiles")
+            .select("id")
+            .eq("username", username)
+            .limit(1)
+        )
+        if existing_usernames:
+            raise HTTPException(status_code=409, detail="Username sudah digunakan. Pilih username lain.")
+        created = database_client.auth.admin.create_user({
             "email": req.email,
             "password": req.password,
             "email_confirm": True,
             "user_metadata": {
                 "full_name": req.full_name,
                 "nickname": req.nickname,
+                "username": username,
                 "role_category": req.role_category,
             },
         })
@@ -356,50 +495,353 @@ def update_profile(
 ):
     _, profile = user_and_profile
     try:
-        result = _database_data(
-            get_database_client()
-            .table("profiles")
-            .update(req.model_dump())
+        database_client = get_database_client()
+        updates = req.model_dump(exclude_unset=True)
+        if updates.get("username") is None:
+            updates.pop("username", None)
+        if "username" in updates:
+            username = updates["username"].lower()
+            existing_usernames = _database_data(
+                database_client.table("profiles")
+                .select("id")
+                .eq("username", username)
+                .limit(1)
+            )
+            if any(str(row["id"]) != str(profile["id"]) for row in existing_usernames):
+                raise HTTPException(status_code=409, detail="Username sudah digunakan. Pilih username lain.")
+            updates["username"] = username
+        _database_data(
+            database_client.table("profiles")
+            .update(updates)
             .eq("id", profile["id"])
-            .select("*")
         )
+        updated_profiles = _database_data(
+            database_client.table("profiles")
+            .select("*")
+            .eq("id", profile["id"])
+            .limit(1)
+        )
+        if not updated_profiles:
+            raise HTTPException(status_code=404, detail="Profile not found")
     except (APIError, HTTPError) as exc:
         raise HTTPException(status_code=502, detail="Could not update Supabase profile") from exc
-    updated_profile = result[0] if result else profile
+    updated_profile = updated_profiles[0]
     return {
         **updated_profile,
         "account_verified": profile.get("account_verified", False),
     }
 
 
-@app.post("/api/profile/verify")
-def mark_account_verified(
+@app.post("/api/profile/avatar")
+async def upload_profile_avatar(
+    request: Request,
+    user_and_profile: tuple[Any, dict[str, Any]] = Depends(_current_user),
+):
+    _, profile = user_and_profile
+    content_type = request.headers.get("content-type", "").split(";", 1)[0].strip().lower()
+    content_length = request.headers.get("content-length")
+    if content_length:
+        try:
+            if int(content_length) > PROFILE_AVATAR_MAX_BYTES:
+                raise HTTPException(status_code=413, detail="Profile photos must be 5 MB or smaller")
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail="Invalid Content-Length header") from exc
+
+    image_data = bytearray()
+    async for chunk in request.stream():
+        image_data.extend(chunk)
+        if len(image_data) > PROFILE_AVATAR_MAX_BYTES:
+            raise HTTPException(status_code=413, detail="Profile photos must be 5 MB or smaller")
+    _validate_profile_avatar(content_type, bytes(image_data))
+
+    path = f"{profile['id']}/avatar"
+    try:
+        get_database_client().storage.from_(PROFILE_AVATAR_BUCKET).upload(
+            path,
+            bytes(image_data),
+            {
+                "content-type": content_type,
+                "cache-control": "3600",
+                "upsert": "true",
+            },
+        )
+    except (StorageException, HTTPError) as exc:
+        raise HTTPException(status_code=502, detail="Could not upload profile photo to Supabase Storage") from exc
+
+    _database_data(
+        get_database_client()
+        .table("profiles")
+        .update({"avatar_path": path})
+        .eq("id", profile["id"])
+    )
+    updated_profiles = _database_data(
+        get_database_client()
+        .table("profiles")
+        .select("*")
+        .eq("id", profile["id"])
+        .limit(1)
+    )
+    if not updated_profiles:
+        raise HTTPException(status_code=502, detail="Could not save profile photo to the account")
+    return {
+        "avatar_path": path,
+        "url": _create_profile_avatar_url(path),
+    }
+
+
+@app.get("/api/profile/avatar-url")
+def get_profile_avatar_url(
+    user_and_profile: tuple[Any, dict[str, Any]] = Depends(_current_user),
+):
+    _, profile = user_and_profile
+    path = profile.get("avatar_path")
+    return {"url": _create_profile_avatar_url(path) if path else None}
+
+
+@app.post("/api/profile/email-verification/request")
+def request_email_verification_otp(
+    user_and_profile: tuple[Any, dict[str, Any]] = Depends(_current_user),
+):
+    _, profile = user_and_profile
+    if profile.get("pending_email"):
+        raise HTTPException(status_code=409, detail="Confirm the pending email change before requesting another code")
+
+    try:
+        _database_data(
+            get_database_client()
+            .table("profiles")
+            .update({"email_change_verified_at": None})
+            .eq("id", profile["id"])
+        )
+        create_auth_client().auth.sign_in_with_otp({
+            "email": profile["email"],
+            "options": {"should_create_user": False},
+        })
+    except AuthApiError as exc:
+        raise HTTPException(status_code=502, detail="Could not send an email verification code") from exc
+    except HTTPError as exc:
+        raise HTTPException(status_code=502, detail="Could not reach Supabase Auth") from exc
+    except RuntimeError as exc:
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
+    return {"email": profile["email"], "status": "otp_sent"}
+
+
+@app.post("/api/profile/email-verification/verify")
+def verify_email_otp(
+    req: EmailOtpVerificationRequest,
     user_and_profile: tuple[Any, dict[str, Any]] = Depends(_current_user),
 ):
     user, profile = user_and_profile
-    if profile.get("account_verified"):
-        return {"account_verified": True}
-
-    app_metadata = dict(getattr(user, "app_metadata", None) or {})
-    app_metadata["account_verified"] = True
     try:
-        get_database_client().auth.admin.update_user_by_id(
-            str(user.id),
-            {"app_metadata": app_metadata},
+        response = create_auth_client().auth.verify_otp({
+            "email": profile["email"],
+            "token": req.token,
+            "type": "email",
+        })
+    except AuthApiError as exc:
+        raise HTTPException(status_code=400, detail="Kode OTP salah atau sudah kedaluwarsa") from exc
+    except HTTPError as exc:
+        raise HTTPException(status_code=502, detail="Could not reach Supabase Auth") from exc
+    except RuntimeError as exc:
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
+
+    if not response.user or str(response.user.id) != str(user.id):
+        raise HTTPException(status_code=403, detail="Kode OTP tidak cocok dengan akun yang sedang masuk")
+
+    verified_at = datetime.now(timezone.utc).isoformat()
+    profile_updates = {
+        "email_verified_at": verified_at,
+        "email_change_verified_at": verified_at if req.for_email_change else None,
+    }
+    _database_data(
+        get_database_client()
+        .table("profiles")
+        .update(profile_updates)
+        .eq("id", profile["id"])
+    )
+    return {"account_verified": True, "email": profile["email"]}
+
+
+@app.post("/api/profile/email-change")
+def change_account_email(
+    req: EmailChangeRequest,
+    authorization: str = Header(...),
+    user_and_profile: tuple[Any, dict[str, Any]] = Depends(_current_user),
+):
+    user, profile = user_and_profile
+    verified_at_value = profile.get("email_change_verified_at")
+    if not verified_at_value:
+        raise HTTPException(status_code=403, detail="Verifikasi OTP email saat ini sebelum mengganti alamat email")
+    try:
+        verified_at = (
+            verified_at_value
+            if isinstance(verified_at_value, datetime)
+            else datetime.fromisoformat(str(verified_at_value).replace("Z", "+00:00"))
         )
-    except (AuthApiError, HTTPError) as exc:
-        raise HTTPException(status_code=502, detail="Could not update account verification status") from exc
-    return {"account_verified": True}
+    except ValueError as exc:
+        raise HTTPException(status_code=403, detail="Verifikasi email sudah tidak berlaku; kirim OTP baru") from exc
+    if verified_at.tzinfo is None:
+        verified_at = verified_at.replace(tzinfo=timezone.utc)
+    now = datetime.now(timezone.utc)
+    if now - verified_at > timedelta(minutes=10) or verified_at > now:
+        raise HTTPException(status_code=403, detail="Verifikasi email sudah kedaluwarsa; kirim OTP baru")
+    if profile.get("pending_email"):
+        raise HTTPException(status_code=409, detail="Konfirmasi perubahan email sebelumnya terlebih dahulu")
+
+    new_email = req.new_email.strip().lower()
+    if not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", new_email):
+        raise HTTPException(status_code=422, detail="Alamat email baru tidak valid")
+    if new_email == profile["email"].lower():
+        raise HTTPException(status_code=422, detail="Alamat email baru sama dengan email saat ini")
+
+    scheme, _, access_token = authorization.partition(" ")
+    if scheme.lower() != "bearer" or not access_token:
+        raise HTTPException(status_code=401, detail="Bearer access token is required")
+    try:
+        auth_client = create_auth_client()
+        auth_client.auth.set_session(access_token, req.refresh_token)
+        response = auth_client.auth.update_user({"email": new_email})
+    except AuthApiError as exc:
+        raise HTTPException(status_code=400, detail="Supabase menolak perubahan email. Periksa alamat email baru.") from exc
+    except HTTPError as exc:
+        raise HTTPException(status_code=502, detail="Could not reach Supabase Auth") from exc
+    except RuntimeError as exc:
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
+    if not response.user:
+        raise HTTPException(status_code=502, detail="Supabase did not return the updated account")
+
+    pending_email = getattr(response.user, "new_email", None)
+    if pending_email is None and (response.user.email or "").lower() == new_email:
+        profile_updates = {
+            "email": new_email,
+            "pending_email": None,
+            "email_verified_at": None,
+            "email_change_verified_at": None,
+        }
+    else:
+        pending_email = pending_email or new_email
+        profile_updates = {
+            "pending_email": pending_email,
+            "email_verified_at": None,
+            "email_change_verified_at": None,
+        }
+    _database_data(
+        get_database_client()
+        .table("profiles")
+        .update(profile_updates)
+        .eq("id", profile["id"])
+    )
+    return {
+        "email": profile_updates.get("email", profile["email"]),
+        "pending_email": pending_email,
+        "confirmation_required": pending_email is not None,
+    }
 
 
 @app.delete("/api/auth/account")
-def delete_account(user_and_profile: tuple[Any, dict[str, Any]] = Depends(_current_user)):
-    user, _ = user_and_profile
+def delete_account(
+    req: AccountDeletionRequest,
+    user_and_profile: tuple[Any, dict[str, Any]] = Depends(_current_user),
+):
+    user, profile = user_and_profile
     try:
-        get_database_client().auth.admin.delete_user(str(user.id))
-    except (AuthApiError, HTTPError) as exc:
-        raise HTTPException(status_code=502, detail="Could not delete Supabase account") from exc
-    return {"status": "deleted"}
+        auth_result = create_auth_client().auth.sign_in_with_password({
+            "email": user.email,
+            "password": req.current_password,
+        })
+    except AuthApiError as exc:
+        raise HTTPException(status_code=401, detail="Password saat ini salah") from exc
+    except HTTPError as exc:
+        raise HTTPException(status_code=502, detail="Could not verify account password") from exc
+    if not auth_result.user or str(auth_result.user.id) != str(user.id):
+        raise HTTPException(status_code=401, detail="Could not verify current account")
+
+    existing_schedule = profile.get("account_deletion_scheduled_for")
+    if existing_schedule:
+        return {
+            "status": "scheduled",
+            "scheduled_for": existing_schedule,
+        }
+
+    requested_at = datetime.now(timezone.utc)
+    scheduled_for = requested_at + timedelta(days=7)
+    updated = _database_data(
+        get_database_client()
+        .table("profiles")
+        .update({
+            "account_deletion_requested_at": requested_at.isoformat(),
+            "account_deletion_scheduled_for": scheduled_for.isoformat(),
+        })
+        .eq("id", profile["id"])
+        .select("id, account_deletion_scheduled_for")
+    )
+    if not updated:
+        raise HTTPException(status_code=502, detail="Could not schedule account deletion")
+    return {
+        "status": "scheduled",
+        "scheduled_for": scheduled_for.isoformat(),
+    }
+
+
+@app.post("/api/auth/account/deletion/cancel")
+def cancel_account_deletion(
+    user_and_profile: tuple[Any, dict[str, Any]] = Depends(_current_user),
+):
+    _, profile = user_and_profile
+    scheduled_for = profile.get("account_deletion_scheduled_for")
+    if not scheduled_for:
+        raise HTTPException(status_code=409, detail="No account deletion is scheduled")
+    _ensure_account_not_past_deletion(profile)
+    updated = _database_data(
+        get_database_client()
+        .table("profiles")
+        .update({
+            "account_deletion_requested_at": None,
+            "account_deletion_scheduled_for": None,
+        })
+        .eq("id", profile["id"])
+        .select("id")
+    )
+    if not updated:
+        raise HTTPException(status_code=502, detail="Could not cancel account deletion")
+    return {"status": "cancelled"}
+
+
+@app.post("/api/internal/account-deletions/process")
+def process_account_deletions(
+    account_deletion_secret: Optional[str] = Header(
+        default=None,
+        alias="X-Account-Deletion-Secret",
+    ),
+):
+    expected_secret = os.getenv("ACCOUNT_DELETION_CRON_SECRET")
+    if not expected_secret:
+        raise HTTPException(status_code=503, detail="Account deletion scheduler is not configured")
+    if not account_deletion_secret or not hmac.compare_digest(
+        account_deletion_secret.encode("utf-8"),
+        expected_secret.encode("utf-8"),
+    ):
+        raise HTTPException(status_code=401, detail="Invalid scheduler credential")
+
+    now = datetime.now(timezone.utc).isoformat()
+    due_accounts = _database_data(
+        get_database_client()
+        .table("profiles")
+        .select("id")
+        .lte("account_deletion_scheduled_for", now)
+        .limit(100)
+    )
+    deleted_count = 0
+    for account in due_accounts:
+        try:
+            get_database_client().auth.admin.delete_user(str(account["id"]))
+        except (AuthApiError, HTTPError) as exc:
+            raise HTTPException(
+                status_code=502,
+                detail=f"Could not delete scheduled Supabase account {account['id']}",
+            ) from exc
+        deleted_count += 1
+    return {"deleted_count": deleted_count}
 
 
 @app.get("/api/checkins")
@@ -558,3 +1000,13 @@ def chat_closed_loop(req: ChatRequest):
         current_cognitive=req.current_cognitive,
         current_theta=req.current_theta,
     )
+
+
+# Wrap FastAPI so CORS headers are also applied to unhandled error responses.
+app = CORSMiddleware(
+    app=app,
+    allow_origins=["*"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)

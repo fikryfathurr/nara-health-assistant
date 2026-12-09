@@ -1,0 +1,34 @@
+name: Process scheduled account deletions
+"on":
+  schedule:
+    - cron: "17 * * * *"
+  workflow_dispatch:
+    inputs:
+      reason:
+        description: "Optional reason for manually processing scheduled deletions"
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  process-deletions:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Validate scheduler configuration
+        env:
+          BACKEND_API_URL: ${{ secrets.BACKEND_API_URL }}
+          ACCOUNT_DELETION_CRON_SECRET: ${{ secrets.ACCOUNT_DELETION_CRON_SECRET }}
+        run: |
+          test -n "$BACKEND_API_URL"
+          test -n "$ACCOUNT_DELETION_CRON_SECRET"
+
+      - name: Process due account deletions
+        env:
+          BACKEND_API_URL: ${{ secrets.BACKEND_API_URL }}
+          ACCOUNT_DELETION_CRON_SECRET: ${{ secrets.ACCOUNT_DELETION_CRON_SECRET }}
+        run: |
+          curl --fail-with-body --silent --show-error \
+            --request POST "${BACKEND_API_URL%/}/api/internal/account-deletions/process" \
+            --header "X-Account-Deletion-Secret: $ACCOUNT_DELETION_CRON_SECRET"
