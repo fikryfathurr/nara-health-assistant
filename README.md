@@ -11,6 +11,10 @@ NARA adalah aplikasi check-in dan skrining kesejahteraan kognitif. Hasilnya meru
 
 Skor dan kecocokan frasa gejala bukan diagnosis klinis. Kamus frasa digunakan sebagai konteks percakapan dan tidak mengubah skor skrining.
 
+## Lisensi
+
+NARA dilisensikan di bawah [MIT License](LICENSE). Copyright (c) 2026 fikryfathurr.
+
 ## Screenshots
 
 <p align="center">
