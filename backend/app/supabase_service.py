@@ -17,9 +17,12 @@ def get_database_client() -> Client:
     global _database_client
     if _database_client is None:
         url = os.getenv("SUPABASE_URL")
-        key = os.getenv("SUPABASE_SECRET_KEY")
+        key = os.getenv("SUPABASE_SECRET_KEY") or os.getenv("SUPABASE_SERVICE_ROLE_KEY")
         if not url or not key:
-            raise RuntimeError("SUPABASE_URL and SUPABASE_SECRET_KEY must be configured in backend/.env")
+            raise RuntimeError(
+                "SUPABASE_URL and SUPABASE_SECRET_KEY (or SUPABASE_SERVICE_ROLE_KEY) "
+                "must be configured in backend/.env"
+            )
         _database_client = create_client(url, key)
     return _database_client
 
@@ -33,9 +36,12 @@ def get_auth_client() -> Client:
 
 def create_auth_client() -> Client:
     url = os.getenv("SUPABASE_URL")
-    key = os.getenv("SUPABASE_PUBLISHABLE_KEY")
+    key = os.getenv("SUPABASE_PUBLISHABLE_KEY") or os.getenv("SUPABASE_ANON_KEY")
     if not url or not key:
-        raise RuntimeError("SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY must be configured in backend/.env")
+        raise RuntimeError(
+            "SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY (or SUPABASE_ANON_KEY) "
+            "must be configured in backend/.env"
+        )
     return create_client(url, key)
 
 

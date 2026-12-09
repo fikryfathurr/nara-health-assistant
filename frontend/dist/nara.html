@@ -8,6 +8,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
+<script src="data/dashboard-date-range.js"></script>
 <style>
 :root{
   --bg:#f4f8fd;
@@ -121,6 +122,7 @@ p.mu,.mu{color:var(--mu);font-size:13px}
   font:700 14.5px inherit;font-family:inherit;cursor:pointer;
   box-shadow:0 8px 18px -8px var(--b);transition:transform .15s, opacity .15s;
 }
+.danger-zone [hidden]{display:none!important}
 .btn:active{transform:scale(.97)}
 .btn.ghost{background:transparent;color:var(--rd);border:1.5px solid var(--rd);box-shadow:none}
 .btn.danger{background:var(--rd);color:#fff;box-shadow:none}
@@ -1069,8 +1071,8 @@ input[type=range]{width:100%;accent-color:var(--b);height:28px;cursor:pointer}
 
     <div>
       <div class="row">
-        <b id="irtStepLabel">Kalibrasi Psikometrik Adaptif</b>
-        <span class="pill ok" id="irtReductionBadge">Presisi AI: 52%</span>
+        <b id="irtStepLabel">Pertanyaan Adaptif</b>
+        <span class="pill" id="irtReductionBadge" title="Indeks internal, bukan persentase akurasi klinis.">Indeks presisi: 48% · belum tervalidasi klinis</span>
       </div>
       <div class="bar" style="margin-top:8px"><i id="irtBar" style="width:25%"></i></div>
     </div>
@@ -1600,6 +1602,17 @@ input[type=range]{width:100%;accent-color:var(--b);height:28px;cursor:pointer}
   </form>
 </dialog>
 
+<dialog class="confirm-dialog" id="cancelDeletionDialog" aria-labelledby="cancelDeletionDialogTitle">
+  <form id="cancelDeletionForm">
+    <h2 id="cancelDeletionDialogTitle">Batalkan penghapusan akun?</h2>
+    <p class="mu" id="cancelDeletionDialogWarning">Akunmu tidak akan dihapus dan bisa digunakan seperti biasa.</p>
+    <div class="confirm-actions">
+      <button type="button" class="btn sec" id="btnDismissCancelDeletion">Jangan Batalkan</button>
+      <button type="submit" class="btn danger" id="btnConfirmCancelDeletion">Ya, Batalkan Penghapusan</button>
+    </div>
+  </form>
+</dialog>
+
 <!-- ==================== DRAGGABLE FLOATING MASCOT ==================== -->
 <div class="floating-mascot-wrap" id="floatingMascot" hidden style="right:18px;bottom:92px;">
   <div class="mascot-bubble" id="mascotBubble"></div>
@@ -1728,12 +1741,14 @@ const I18N = {
     lblBreak: 'Jeda Istirahat Mikro',
     lblLoad: 'Persepsi Beban Tugas',
     btnToIrt: 'Lanjut ke Pertanyaan Adaptif',
-    irtStepLabel: 'Kalibrasi Psikometrik Adaptif',
+    irtStepLabel: 'Pertanyaan Adaptif',
     btnIrtNext: 'Jawab & Lanjut',
     btnIrtRetrySave: 'Coba Simpan Lagi',
     btnIrtSaving: 'Menyimpan...',
     irtAnswerHint: 'Pilih satu jawaban, lalu tekan Jawab & Lanjut.',
     irtAnswerSelectedHint: 'Jawaban dipilih. Tekan Jawab & Lanjut untuk melanjutkan.',
+    irtPrecisionBadge: 'Indeks presisi: {percent}% · belum tervalidasi klinis',
+    irtPrecisionHelp: 'Indeks internal berbasis standar error; bukan persentase akurasi atau kepastian klinis.',
     irtOptions: ['Tidak Pernah', 'Jarang', 'Kadang-kadang', 'Sering', 'Hampir Selalu'],
     dashMainTitle: 'Dashboard Kesehatan Kognitif',
     lblFilterMonth: 'Pilih Bulan',
@@ -1819,6 +1834,10 @@ const I18N = {
     deleteCountdownUnits: ['hari', 'jam', 'menit', 'detik'],
     deleteDeadlineReached: 'Waktu pembatalan telah berakhir. Penghapusan sedang menunggu proses otomatis.',
     cancelDeletion: 'Batalkan Penghapusan',
+    cancelDeletionDialogTitle: 'Batalkan penghapusan akun?',
+    cancelDeletionDialogWarning: 'Akunmu tidak akan dihapus dan bisa digunakan seperti biasa.',
+    cancelDeletionDialogDismiss: 'Jangan Batalkan',
+    cancelDeletionDialogConfirm: 'Ya, Batalkan Penghapusan',
     cancelDeletionSuccess: 'Jadwal penghapusan akun berhasil dibatalkan.',
     cancelDeletionError: 'Gagal membatalkan penghapusan akun: ',
     deleteError: 'Akun gagal dihapus: ',
@@ -1888,12 +1907,14 @@ const I18N = {
     lblBreak: 'Micro-Break Frequency',
     lblLoad: 'Perceived Task Load',
     btnToIrt: 'Continue to Adaptive Questions',
-    irtStepLabel: 'Adaptive Psychometric Calibration',
+    irtStepLabel: 'Adaptive Questions',
     btnIrtNext: 'Submit & Continue',
     btnIrtRetrySave: 'Retry Save',
     btnIrtSaving: 'Saving...',
     irtAnswerHint: 'Select one answer, then press Submit & Continue.',
     irtAnswerSelectedHint: 'Answer selected. Press Submit & Continue to proceed.',
+    irtPrecisionBadge: 'Precision index: {percent}% · not clinically validated',
+    irtPrecisionHelp: 'Internal index based on standard error; not a clinical accuracy or certainty percentage.',
     irtOptions: ['Never', 'Rarely', 'Sometimes', 'Often', 'Almost Always'],
     dashMainTitle: 'Cognitive Health Dashboard',
     lblFilterMonth: 'Select Month',
@@ -1979,6 +2000,10 @@ const I18N = {
     deleteCountdownUnits: ['days', 'hours', 'minutes', 'seconds'],
     deleteDeadlineReached: 'The cancellation window has ended. Automatic deletion is pending.',
     cancelDeletion: 'Cancel Deletion',
+    cancelDeletionDialogTitle: 'Cancel account deletion?',
+    cancelDeletionDialogWarning: 'Your account will not be deleted and you can continue using it as usual.',
+    cancelDeletionDialogDismiss: 'Keep Deletion Scheduled',
+    cancelDeletionDialogConfirm: 'Yes, Cancel Deletion',
     cancelDeletionSuccess: 'Account deletion was cancelled.',
     cancelDeletionError: 'Could not cancel account deletion: ',
     deleteError: 'Could not delete account: ',
@@ -2084,6 +2109,7 @@ function applyLanguage(lang) {
   $('#btnToIrt').textContent = d.btnToIrt;
 
   $('#irtStepLabel').textContent = d.irtStepLabel;
+  renderIrtPrecisionBadge();
   $('#irtAnswerHint').textContent = d.irtAnswerHint;
   $('#btnIrtNext').textContent = state.irt.pendingCheckin ? d.btnIrtRetrySave : d.btnIrtNext;
   $$('#lk .opt-lbl').forEach((span, i) => {
@@ -2161,6 +2187,10 @@ function applyLanguage(lang) {
   $('#deleteAccountDescription').textContent = d.deleteAccountDescription;
   $('#btnOpenDeleteAccount').textContent = d.btnOpenDeleteAccount;
   $('#btnCancelScheduledDeletion').textContent = d.cancelDeletion;
+  $('#cancelDeletionDialogTitle').textContent = d.cancelDeletionDialogTitle;
+  $('#cancelDeletionDialogWarning').textContent = d.cancelDeletionDialogWarning;
+  $('#btnDismissCancelDeletion').textContent = d.cancelDeletionDialogDismiss;
+  $('#btnConfirmCancelDeletion').textContent = d.cancelDeletionDialogConfirm;
   $('#deleteCountdownTitle').textContent = d.deleteCountdownTitle;
   ['deleteCountdownDaysUnit', 'deleteCountdownHoursUnit', 'deleteCountdownMinutesUnit', 'deleteCountdownSecondsUnit']
     .forEach((id, index) => { $(`#${id}`).textContent = d.deleteCountdownUnits[index]; });
@@ -2243,18 +2273,19 @@ const state = {
     focus: 9.5,
     breaks: 2,
     load: 3,
-    note: '',
-    detectedKeywords: []
+    note: ''
   },
   irt: {
     theta: 0.0,
     se: 0.85,
     step: 0,
-    minSteps: 4,
+    minSteps: 5,
     maxSteps: 20,
-    seThreshold: 0.36,
+    seThreshold: 0.55,
     askedIds: [],
-    completedCount: 5,
+    responses: [],
+    completedCount: 0,
+    stopReason: 'continue',
     currentItem: null,
     pendingCheckin: null
   },
@@ -2309,11 +2340,7 @@ const configuredApiBaseUrl = (typeof window.NARA_API_BASE_URL === 'string'
   : '')
   || document.querySelector('meta[name="nara-api-base-url"]')?.content.trim()
   || '';
-const isLocalWebDevelopment = ['localhost', '127.0.0.1'].includes(location.hostname)
-  && ['http:', 'https:'].includes(location.protocol)
-  && Boolean(location.port);
-const API_BASE_URL = (configuredApiBaseUrl || (isLocalWebDevelopment ? 'http://127.0.0.1:8000' : ''))
-  .replace(/\/+$/, '');
+const API_BASE_URL = configuredApiBaseUrl.replace(/\/+$/, '');
 let apiAccessToken = sessionStorage.getItem('nara_access_token') || localStorage.getItem('nara_access_token');
 let apiRefreshToken = sessionStorage.getItem('nara_refresh_token') || localStorage.getItem('nara_refresh_token');
 let passwordRecoveryMode = false;
@@ -2609,25 +2636,7 @@ const IRT_ITEM_BANK = [
 ];
 
 /* ==================== CLICKABLE KEYWORD CHIPS UNTUK CATATAN SINGKAT ==================== */
-const KEYWORD_RULES = [
-  { regex: /kurang tidur|begadang|insomnia|susah tidur|mengantuk/i, weight: 0.25 },
-  { regex: /deadline|lembur|numpuk|menumpuk|beban kerja/i, weight: 0.22 },
-  { regex: /sulit fokus|susah fokus|buyar|lupa/i, weight: 0.22 },
-  { regex: /cemas|gelisah|panik|overthinking|stres|tertekan/i, weight: 0.24 },
-  { regex: /lelah emosional|capek|lelah|burnout|kewalahan|jenuh/i, weight: 0.25 },
-  { regex: /pikiran penuh|brain fog|pusing|tegang/i, weight: 0.24 },
-  { regex: /lega|tenang|istirahat|membaik|semangat|senang/i, weight: -0.22 }
-];
-
 function syncKeywordsFromNoteText(text) {
-  const found = [];
-  KEYWORD_RULES.forEach(rule => {
-    if (rule.regex.test(text)) {
-      found.push({ weight: rule.weight });
-    }
-  });
-  state.context.detectedKeywords = found;
-
   $$('#clickableKeywordsBox .kw-chip-btn').forEach(btn => {
     const phrase = btn.dataset.phrase;
     const isIncluded = text.toLowerCase().includes(phrase.toLowerCase());
@@ -2725,28 +2734,53 @@ function updateCheckinIndicators() {
 
 /* ==================== LOGIKA CAT-IRT ==================== */
 function computeInitialPrior() {
-  const { sleep, focus, breaks, load, detectedKeywords } = state.context;
+  const { sleep, focus, breaks, load } = state.context;
   let theta0 = 0.0;
   theta0 += (7.5 - sleep) * 0.30;
   theta0 += (focus - 7.5) * 0.15;
   theta0 += (4 - breaks) * 0.13;
   theta0 += (load - 3) * 0.26;
-  detectedKeywords.forEach(kw => {
-    theta0 += kw.weight;
-  });
   return Math.max(-2.2, Math.min(2.2, Number(theta0.toFixed(2))));
 }
 
+function renderIrtPrecisionBadge() {
+  const precisionIndex = Math.min(
+    99,
+    Math.max(48, Math.round((1 - state.irt.se) * 100 + 28))
+  );
+  const badge = $('#irtReductionBadge');
+  badge.textContent = I18N[currentLang].irtPrecisionBadge.replace('{percent}', String(precisionIndex));
+  badge.title = I18N[currentLang].irtPrecisionHelp;
+}
+
 function fisherInfo(theta, a, b) {
-  const p = 1 / (1 + Math.exp(-a * (theta - b)));
+  const value = a * (theta - b);
+  const p = value >= 0
+    ? 1 / (1 + Math.exp(-value))
+    : Math.exp(value) / (1 + Math.exp(value));
   return a * a * p * (1 - p);
 }
 
+const IRT_NOTE_DIMENSION_TERMS = {
+  'Emotional Exhaustion': ['tidur', 'lelah', 'capek', 'energi', 'istirahat', 'jenuh', 'burnout'],
+  'Kelelahan Kognitif': ['fokus', 'konsentr', 'lupa', 'ingatan', 'brain fog', 'pikir', 'bacaan', 'keputusan'],
+  'Distres Afektif': ['cemas', 'gelisah', 'murung', 'sedih', 'minat', 'anhedonia', 'depresi', 'hampa', 'putus asa', 'berharga', 'pesimis']
+};
+
 function selectNextIrtItem() {
-  const remaining = IRT_ITEM_BANK.filter(it => !state.irt.askedIds.includes(it.id));
+  let remaining = IRT_ITEM_BANK.filter(it => !state.irt.askedIds.includes(it.id));
+  if (!remaining.length) return { item: null, info: 0 };
+  const note = state.context.note.toLocaleLowerCase();
+  const dimensions = new Set(
+    Object.entries(IRT_NOTE_DIMENSION_TERMS)
+      .filter(([, terms]) => terms.some(term => note.includes(term)))
+      .map(([dimension]) => dimension)
+  );
+  const relevantItems = remaining.filter(it => dimensions.has(it.dim));
+  if (relevantItems.length) remaining = relevantItems;
   let best = remaining[0];
-  let maxInfo = -1;
-  remaining.forEach(it => {
+  let maxInfo = fisherInfo(state.irt.theta, best.a, best.b);
+  remaining.slice(1).forEach(it => {
     const info = fisherInfo(state.irt.theta, it.a, it.b);
     if (info > maxInfo) {
       maxInfo = info;
@@ -2766,6 +2800,9 @@ function startIrtSession() {
   state.irt.se = 0.85;
   state.irt.step = 1;
   state.irt.askedIds = [];
+  state.irt.responses = [];
+  state.irt.completedCount = 0;
+  state.irt.stopReason = 'continue';
   // IRT Engine Inspector tertutup (hidden) secara default
   $('#irtInspectorContent').hidden = true;
   $('#toggleIrtInspector').setAttribute('aria-expanded', 'false');
@@ -2774,14 +2811,13 @@ function startIrtSession() {
 
 function renderIrtStep() {
   const { item, info } = selectNextIrtItem();
-  const precisionPct = Math.min(99, Math.max(48, Math.round((1 - state.irt.se) * 100 + 28)));
+  if (!item) return;
+  const progressPct = Math.round((state.irt.askedIds.length / state.irt.maxSteps) * 100);
 
   $('#irtStepLabel').textContent = `${I18N[currentLang].irtStepLabel} · ${state.irt.askedIds.length + 1}/${state.irt.maxSteps}`;
   $('#irtAnswerHint').textContent = I18N[currentLang].irtAnswerHint;
-  $('#irtReductionBadge').textContent = currentLang === 'id'
-    ? `Presisi AI: ${precisionPct}%`
-    : `AI Precision: ${precisionPct}%`;
-  $('#irtBar').style.width = `${precisionPct}%`;
+  renderIrtPrecisionBadge();
+  $('#irtBar').style.width = `${progressPct}%`;
   $('#irtDim').textContent = item.dim;
   $('#irtQuestion').textContent = item.text;
 
@@ -2811,7 +2847,12 @@ async function persistCompletedCheckin() {
     state.irt.pendingCheckin = null;
     state.checkedInDate = TODAY_KEY;
     syncCheckinLockUI();
-    toast('Kalibrasi AI selesai! Check-in hari ini berhasil tercatat.');
+    const stopMessage = {
+      precision_converged: 'estimasi mencapai ambang presisi',
+      response_pattern_stable: 'jawaban terakhir cukup konsisten',
+      max_items_reached: 'batas pertanyaan tercapai'
+    }[state.irt.stopReason] || 'skrining selesai';
+    toast(`Check-in tersimpan setelah ${state.irt.completedCount}/${state.irt.maxSteps} pertanyaan (${stopMessage}).`);
     go('dash');
   } catch (error) {
     nextButton.textContent = I18N[currentLang].btnIrtRetrySave;
@@ -2831,27 +2872,36 @@ async function submitIrtAnswer(score0to4) {
   if (!item) return;
 
   state.irt.askedIds.push(item.id);
+  state.irt.responses.push({ itemId: item.id, score: score0to4, dim: item.dim });
   const y = score0to4 / 4;
   const p = 1 / (1 + Math.exp(-item.a * (state.irt.theta - item.b)));
   const info = fisherInfo(state.irt.theta, item.a, item.b);
 
-  const prevTheta = state.irt.theta;
-  const stepDelta = (item.a * (y - p)) / (info + 0.65);
-  state.irt.theta = Math.max(-2.5, Math.min(2.5, state.irt.theta + stepDelta));
-  const absDeltaTheta = Math.abs(state.irt.theta - prevTheta);
-
-  const totalInfo = 1 / (state.irt.se * state.irt.se) + info;
-  state.irt.se = Math.max(0.20, 1 / Math.sqrt(totalInfo));
+  const priorPrecision = 1 / (state.irt.se * state.irt.se);
+  const totalInfo = priorPrecision + info;
+  const score = item.a * (y - p);
+  state.irt.theta = Math.max(-2.5, Math.min(2.5, state.irt.theta + score / totalInfo));
+  state.irt.se = 1 / Math.sqrt(totalInfo);
 
   const answeredCount = state.irt.askedIds.length;
   const totalBank = state.irt.maxSteps;
 
-  const isConverged = answeredCount >= state.irt.minSteps &&
-    (state.irt.se <= state.irt.seThreshold || absDeltaTheta < 0.06);
+  const { evaluateAdaptiveStop } = await import(
+    new URL('data/adaptive-stopping.js', document.baseURI).href
+  );
+  const stopDecision = evaluateAdaptiveStop({
+    answeredCount,
+    minItems: state.irt.minSteps,
+    maxItems: totalBank,
+    standardError: state.irt.se,
+    standardErrorThreshold: state.irt.seThreshold,
+    responses: state.irt.responses
+  });
 
-  if (isConverged || answeredCount >= totalBank) {
+  if (stopDecision.shouldStop) {
     state.irt.completedCount = answeredCount;
-    runXgboostInference();
+    state.irt.stopReason = stopDecision.stopReason;
+    runHeuristicScreeningEstimate();
 
     const checkin = {
       checkin_date: TODAY_KEY,
@@ -2874,20 +2924,19 @@ async function submitIrtAnswer(score0to4) {
   }
 }
 
-/* ==================== LOGIKA PREDIKSI XGBOOST + SHAP + DICE ==================== */
-function runXgboostInference(extraDistressDelta = 0) {
-  const { sleep, focus, breaks, load, detectedKeywords } = state.context;
+/* ==================== ESTIMASI SKRINING BERBASIS HEURISTIK ==================== */
+function runHeuristicScreeningEstimate() {
+  const { sleep, focus, breaks, load } = state.context;
   const thetaNorm = ((state.irt.theta + 2.5) / 5) * 100;
 
   const sleepPenalty = Math.max(0, (7.5 - sleep) * 6.5);
   const focusPenalty = Math.max(0, (focus - 7.5) * 3.8);
   const breakPenalty = Math.max(0, (4 - breaks) * 2.5);
   const loadPenalty = (load - 1) * 4.2;
-  const kwPenalty = detectedKeywords.reduce((acc, k) => acc + k.weight * 12, 0);
 
-  const rawBurnout = 0.45 * thetaNorm + sleepPenalty + focusPenalty + breakPenalty + loadPenalty + kwPenalty + extraDistressDelta;
-  const rawDep = 0.52 * thetaNorm + sleepPenalty * 0.65 + (load - 1) * 3.0 + kwPenalty * 1.1 + extraDistressDelta * 1.15;
-  const rawCog = 0.48 * thetaNorm + focusPenalty * 1.2 + sleepPenalty * 0.8 + breakPenalty * 1.1 + kwPenalty * 0.8 + extraDistressDelta * 0.7;
+  const rawBurnout = 0.45 * thetaNorm + sleepPenalty + focusPenalty + breakPenalty + loadPenalty;
+  const rawDep = 0.52 * thetaNorm + sleepPenalty * 0.65 + (load - 1) * 3.0;
+  const rawCog = 0.48 * thetaNorm + focusPenalty * 1.2 + sleepPenalty * 0.8 + breakPenalty * 1.1;
 
   state.scores.burnout = Math.round(Math.max(12, Math.min(96, rawBurnout)));
   state.scores.depression = Math.round(Math.max(10, Math.min(95, rawDep)));
@@ -2951,28 +3000,16 @@ function getDashboardRecords() {
     return allRecords.filter(record => record.dateKey.startsWith(state.globalMonth));
   }
 
-  const periodDays = { last7: 7, last30: 30, last90: 90 }[state.globalSort];
-  if (!periodDays) return [];
   const { start, end } = getDashboardDateBounds();
   return allRecords.filter(record => record.dateKey >= start && record.dateKey <= end);
 }
 
 function getDashboardDateBounds() {
-  if (state.globalSort === 'month') {
-    const [year, month] = state.globalMonth.split('-').map(Number);
-    const startDate = new Date(year, month - 1, 1);
-    const endDate = new Date(year, month, 0);
-    const today = new Date(`${TODAY_KEY}T00:00:00`);
-    if (endDate > today) endDate.setTime(today.getTime());
-    const toKey = date => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
-    return { start: toKey(startDate), end: toKey(endDate) };
-  }
-
-  const periodDays = { last7: 7, last30: 30, last90: 90 }[state.globalSort];
-  const startDate = new Date(`${TODAY_KEY}T00:00:00`);
-  startDate.setDate(startDate.getDate() - periodDays + 1);
-  const toKey = date => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
-  return { start: toKey(startDate), end: TODAY_KEY };
+  return NaraDashboardDateRange.getBounds(
+    state.globalSort,
+    TODAY_KEY,
+    state.globalMonth
+  );
 }
 
 function syncDashboardDateBounds(preferLatestRecord = false) {
@@ -3817,14 +3854,19 @@ function applyUserProfileToUI() {
 
 let accountDeletionCountdownTimer = null;
 
+function hasScheduledAccountDeletion(scheduledFor) {
+  return typeof scheduledFor === 'string' && Number.isFinite(Date.parse(scheduledFor));
+}
+
 function renderAccountDeletionStatus() {
   const scheduledFor = state.user.accountDeletionScheduledFor;
+  const hasScheduledDeletion = hasScheduledAccountDeletion(scheduledFor);
   const status = $('#accountDeletionStatus');
-  status.hidden = !scheduledFor;
-  $('#accountDeletionCountdown').hidden = !scheduledFor;
-  $('#btnCancelScheduledDeletion').hidden = !scheduledFor;
-  $('#btnOpenDeleteAccount').hidden = Boolean(scheduledFor);
-  if (!scheduledFor) {
+  status.hidden = !hasScheduledDeletion;
+  $('#accountDeletionCountdown').hidden = !hasScheduledDeletion;
+  $('#btnCancelScheduledDeletion').hidden = !hasScheduledDeletion;
+  $('#btnOpenDeleteAccount').hidden = hasScheduledDeletion;
+  if (!hasScheduledDeletion) {
     status.textContent = '';
     if (accountDeletionCountdownTimer !== null) {
       clearInterval(accountDeletionCountdownTimer);
@@ -3846,7 +3888,7 @@ function renderAccountDeletionStatus() {
 
 function updateAccountDeletionCountdown() {
   const scheduledFor = state.user.accountDeletionScheduledFor;
-  if (!scheduledFor) return;
+  if (!hasScheduledAccountDeletion(scheduledFor)) return;
   const remainingSeconds = Math.max(0, Math.ceil((new Date(scheduledFor).getTime() - Date.now()) / 1000));
   const days = Math.floor(remainingSeconds / 86400);
   const hours = Math.floor((remainingSeconds % 86400) / 3600);
@@ -4192,34 +4234,73 @@ function addChatBubble(role, content, isHtml = false) {
   return d;
 }
 
-function generateValidatedClosedLoopResponse(userMsg) {
+let symptomLexiconPromise;
+let symptomMatcherPromise;
+
+function loadSymptomLexicon() {
+  if (!symptomLexiconPromise) {
+    symptomLexiconPromise = fetch(new URL('data/symptom-keyword-lexicon.json', document.baseURI))
+      .then(response => {
+        if (!response.ok) {
+          throw new Error(`Could not load symptom keyword lexicon (${response.status})`);
+        }
+        return response.json();
+      })
+      .then(lexicon => {
+        if (lexicon.schema_version !== 1 || !Array.isArray(lexicon.symptoms)) {
+          throw new Error('Symptom keyword lexicon has an unsupported schema');
+        }
+        return lexicon;
+      });
+  }
+  return symptomLexiconPromise;
+}
+
+function loadSymptomMatcher() {
+  if (!symptomMatcherPromise) {
+    symptomMatcherPromise = import(new URL('data/symptom-keyword-matcher.js', document.baseURI).href);
+  }
+  return symptomMatcherPromise;
+}
+
+async function matchSymptomKeywords(text) {
+  const [lexicon, matcher] = await Promise.all([loadSymptomLexicon(), loadSymptomMatcher()]);
+  return matcher.matchSymptomKeywords(text, lexicon);
+}
+
+function describeSymptomMatches(matches) {
+  if (!matches.length) {
+    return 'Aku belum menemukan frasa yang cocok di kamus gejala saat ini. Itu bukan berarti gejalanya tidak ada; skor skrining tetap berasal dari jawaban skrining.';
+  }
+
+  const evidence = matches.slice(0, 3).map(({ symptom, phrase }) => {
+    const naraItems = symptom.nara_item_ids.length
+      ? `butir NARA ${symptom.nara_item_ids.join(', ')}`
+      : 'belum punya butir NARA yang sepadan';
+    const phqItems = symptom.phq9_item_ids.length
+      ? `PHQ-9 ${symptom.phq9_item_ids.join(', ')}`
+      : 'tidak ada butir PHQ-9 langsung yang sepadan';
+    return `“${phrase}” berkaitan dengan ${symptom.label_id} (${naraItems}; ${phqItems})`;
+  });
+  return `Kecocokan konteks: ${evidence.join('; ')}. Ini hanya penghubung ke domain skrining, bukan diagnosis dan tidak mengubah skor.`;
+}
+
+async function generateValidatedClosedLoopResponse(userMsg) {
   const lower = userMsg.toLowerCase();
-  let distressDelta = 0;
+  const symptomMatches = await matchSymptomKeywords(userMsg);
   let validation = '';
   let solution = '';
 
-  KEYWORD_RULES.forEach(rule => {
-    if (rule.regex.test(userMsg)) {
-      state.context.detectedKeywords.push({ weight: rule.weight });
-    }
-  });
-
-  const isHighDistress = /capek|lelah|burnout|stres|pusing|lembur|numpuk|menumpuk|nangis|sedih|hampa|susah tidur|insomnia|kewalahan|tertekan|cemas|gelisah|pikiran penuh/.test(lower);
-  const isPositive = /lega|membaik|tenang|udah tidur|istirahat|senang|lumayan|alhamdulillah/.test(lower);
+  const isHighDistress = symptomMatches.length > 0 || /burnout|stres|pusing|lembur|numpuk|menumpuk|kewalahan|tertekan|panik/.test(lower);
+  const isPositive = /lega|membaik|lebih tenang|akhirnya tenang|udah tidur|lumayan membaik|alhamdulillah/.test(lower);
 
   if (isHighDistress) {
-    distressDelta = 4.5;
-    state.irt.theta = Math.min(2.5, state.irt.theta + 0.22);
     validation = `Wajar banget kamu merasa kewalahan dan terkuras seperti itu, ${state.user.nickname}. Ketika beban tugas menumpuk bersamaan dengan waktu istirahat yang kurang, respons lelah secara fisik maupun mental itu sangat manusiawi—kamu nggak perlu menyalahkan diri sendiri.`;
     solution = `Untuk menurunkan beban kognitifmu perlahan, coba ambil jeda 10 menit jauh dari layar sekarang, tarik napas perlahan selama 4 detik lalu hembuskan 6 detik, dan usahakan tidur lebih awal malam ini menuju ${(Math.min(8.5, state.context.sleep + 1.5)).toFixed(1)} jam.`;
   } else if (isPositive) {
-    distressDelta = -5.0;
-    state.irt.theta = Math.max(-2.5, state.irt.theta - 0.25);
     validation = `Senang banget mendengarnya, ${state.user.nickname}! Mengakui kemajuan kecil dan memberi ruang buat diri sendiri bernapas itu langkah yang sangat positif.`;
     solution = `Pertahankan ritme jeda mikro 4–6x di sela aktivitasmu hari ini agar energi fokusmu tetap stabil hingga malam nanti.`;
   } else {
-    distressDelta = 1.5;
-    state.irt.theta = Math.min(2.5, state.irt.theta + 0.08);
     validation = `Terima kasih sudah mau berbagi cerita dan menuliskan apa yang sedang kamu rasakan hari ini, ${state.user.nickname}.`;
     solution = `Coba pecah hal yang sedang kamu pikirkan menjadi satu langkah paling kecil yang bisa diselesaikan dalam 20 menit ke depan, lalu beri jeda istirahat singkat setelahnya.`;
   }
@@ -4231,11 +4312,7 @@ function generateValidatedClosedLoopResponse(userMsg) {
   $('#globalSortFilter').value = 'last7';
   $('#monthFilterWrap').hidden = true;
 
-  runXgboostInference(distressDelta);
-
-  showMicroNotif(`● Data diperbarui otomatis: Burnout ${state.scores.burnout}% · Afektif ${state.scores.depression}%`);
-
-  return `${validation}\n\n${solution}`;
+  return `${describeSymptomMatches(symptomMatches)}\n\n${validation}\n\n${solution}`;
 }
 
 function handleSendChatMessage(customText = null) {
@@ -4252,7 +4329,14 @@ function handleSendChatMessage(customText = null) {
   const typingBubble = addChatBubble('ai', '<span class="mu">Nara sedang memahami ceritamu…</span>', true);
 
   setTimeout(async () => {
-    const replyText = generateValidatedClosedLoopResponse(trimmed);
+    let replyText;
+    try {
+      replyText = await generateValidatedClosedLoopResponse(trimmed);
+    } catch (error) {
+      console.error('Unable to match symptom keywords:', error);
+      if (typingBubble) typingBubble.textContent = 'Kamus gejala tidak dapat dimuat. Coba muat ulang halaman.';
+      return;
+    }
     if (typingBubble) {
       typingBubble.innerHTML = replyText.split('\n\n').map(escapeHtml).join('<br><br>');
       window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
@@ -4587,7 +4671,7 @@ $('#btnCancelDeleteAccount').addEventListener('click', () => {
 
 function updateDeleteSubmitState() {
   const phrase = I18N[currentLang].deletePhrase;
-  $('#btnConfirmDeleteAccount').disabled = Boolean(state.user.accountDeletionScheduledFor)
+  $('#btnConfirmDeleteAccount').disabled = hasScheduledAccountDeletion(state.user.accountDeletionScheduledFor)
     || $('#deleteConfirmInput').value.trim().toUpperCase() !== phrase
     || !$('#deletePasswordInput').value;
 }
@@ -4602,7 +4686,8 @@ $('#deleteAccountForm').addEventListener('submit', async e => {
   const passwordInput = $('#deletePasswordInput');
   const submit = $('#btnConfirmDeleteAccount');
   if (
-    input.value.trim().toUpperCase() !== I18N[currentLang].deletePhrase
+    hasScheduledAccountDeletion(state.user.accountDeletionScheduledFor)
+    || input.value.trim().toUpperCase() !== I18N[currentLang].deletePhrase
     || !passwordInput.value
   ) return;
 
@@ -4630,18 +4715,36 @@ $('#deleteAccountForm').addEventListener('submit', async e => {
   }
 });
 
-$('#btnCancelScheduledDeletion').addEventListener('click', async () => {
-  const button = $('#btnCancelScheduledDeletion');
+$('#btnCancelScheduledDeletion').addEventListener('click', () => {
+  if (!hasScheduledAccountDeletion(state.user.accountDeletionScheduledFor)) return;
+  $('#cancelDeletionDialog').showModal();
+});
+
+$('#btnDismissCancelDeletion').addEventListener('click', () => {
+  $('#cancelDeletionDialog').close();
+});
+
+$('#cancelDeletionForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const dialog = $('#cancelDeletionDialog');
+  const button = $('#btnConfirmCancelDeletion');
+  if (!state.user.accountDeletionScheduledFor) {
+    dialog.close();
+    renderAccountDeletionStatus();
+    return;
+  }
+
   button.disabled = true;
   try {
     await apiRequest('/api/auth/account/deletion/cancel', { method: 'POST' });
     state.user.accountDeletionScheduledFor = null;
     applyUserProfileToUI();
+    dialog.close();
     toast(I18N[currentLang].cancelDeletionSuccess);
   } catch (error) {
     toast(`${I18N[currentLang].cancelDeletionError}${error.message}`);
   } finally {
-    button.disabled = Boolean(state.user.accountDeletionScheduledFor);
+    if (dialog.open) button.disabled = false;
   }
 });
 

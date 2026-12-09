@@ -1,7 +1,8 @@
 import math
 from typing import List, Dict, Optional
 
-# Bank 20 Item Psikometrik Terkalibrasi (Skala 5 Level: 0..4)
+# These hand-authored item parameters are provisional and have not been calibrated.
+# The CDC PHQ-9 dataset does not contain responses to this custom item bank.
 IRT_ITEMS_20: List[Dict] = [
     {"id": "EE_01", "dim": "Emotional Exhaustion", "a": 1.85, "b": -0.60, "id_text": "Seberapa sering energi emosional Anda terasa terkuras setelah menyelesaikan aktivitas harian?", "en_text": "How often does your emotional energy feel drained after finishing daily activities?"},
     {"id": "CF_01", "dim": "Kelelahan Kognitif", "a": 1.92, "b": -0.20, "id_text": "Seberapa sering Anda sulit mempertahankan fokus pada satu tugas tanpa pikiran melayang?", "en_text": "How often do you struggle to stay focused on one task without your mind wandering?"},
@@ -25,27 +26,78 @@ IRT_ITEMS_20: List[Dict] = [
     {"id": "EE_07", "dim": "Emotional Exhaustion", "a": 1.89, "b": 1.25, "id_text": "Seberapa sering Anda merasa tidak punya sisa energi untuk rencana pribadi setelah kerja?", "en_text": "How often do you feel you have no energy left for personal plans after work?"}
 ]
 
+_NOTE_DIMENSION_TERMS = {
+    "Emotional Exhaustion": (
+        "tidur", "lelah", "capek", "energi", "istirahat", "jenuh", "burnout",
+    ),
+    "Kelelahan Kognitif": (
+        "fokus", "konsentr", "lupa", "ingatan", "brain fog", "pikir", "bacaan", "keputusan",
+    ),
+    "Distres Afektif": (
+        "cemas", "gelisah", "murung", "sedih", "minat", "anhedonia", "depresi",
+        "hampa", "putus asa", "berharga", "pesimis",
+    ),
+}
+
+
+def _sigmoid(value: float) -> float:
+    if value >= 0:
+        return 1.0 / (1.0 + math.exp(-value))
+    exp_value = math.exp(value)
+    return exp_value / (1.0 + exp_value)
+
+
+def _prioritized_dimensions(note_text: str) -> set[str]:
+    normalized_note = note_text.casefold()
+    return {
+        dimension
+        for dimension, terms in _NOTE_DIMENSION_TERMS.items()
+        if any(term in normalized_note for term in terms)
+    }
+
 
 def compute_prior_theta(sleep_hours: float, focus_hours: float, micro_breaks: int, task_load: int, note_text: str = "") -> float:
+    """Estimate a starting value from check-in inputs, not free-text keywords."""
     theta0 = 0.0
     theta0 += (7.5 - sleep_hours) * 0.30
     theta0 += (focus_hours - 7.0) * 0.15
     theta0 += (4 - micro_breaks) * 0.12
     theta0 += (task_load - 3) * 0.25
-    if any(k in note_text.lower() for k in ["lembur", "insomnia", "susah tidur", "pusing", "burnout", "stres", "cemas"]):
-        theta0 += 0.25
     return round(max(-2.2, min(2.2, theta0)), 3)
 
 
 def fisher_information(theta: float, a: float, b: float) -> float:
-    p = 1.0 / (1.0 + math.exp(-a * (theta - b)))
+    p = _sigmoid(a * (theta - b))
     return (a ** 2) * p * (1.0 - p)
 
 
-def select_next_item(theta: float, asked_ids: List[str]) -> Optional[Dict]:
+def _has_stable_extreme_pattern(
+    item_by_id: Dict[str, Dict],
+    asked_ids: List[str],
+    response_history: List[int],
+    item_id: str,
+    response: int,
+) -> bool:
+    recent_answers = list(zip(asked_ids + [item_id], response_history + [response]))[-4:]
+    recent_responses = [answer for _, answer in recent_answers]
+    if len(recent_responses) < 4 or recent_responses[0] not in (0, 4):
+        return False
+    if any(answer != recent_responses[0] for answer in recent_responses):
+        return False
+    dimensions = {item_by_id[answered_id]["dim"] for answered_id, _ in recent_answers}
+    return len(dimensions) >= 2
+
+
+def select_next_item(theta: float, asked_ids: List[str], note_text: str = "") -> Optional[Dict]:
     candidates = [item for item in IRT_ITEMS_20 if item["id"] not in asked_ids]
     if not candidates:
         return None
+    prioritized_dimensions = _prioritized_dimensions(note_text)
+    relevant_candidates = [
+        item for item in candidates if item["dim"] in prioritized_dimensions
+    ]
+    if relevant_candidates:
+        candidates = relevant_candidates
     best_item = max(candidates, key=lambda it: fisher_information(theta, it["a"], it["b"]))
     info_val = fisher_information(theta, best_item["a"], best_item["b"])
     return {**best_item, "fisher_info": round(info_val, 3)}
@@ -58,33 +110,69 @@ def update_theta_and_stop(
     item_id: str,
     response_0_to_4: int,
     asked_ids: List[str],
-    min_items: int = 4,
+    response_history: Optional[List[int]] = None,
+    min_items: int = 5,
     max_items: int = 20,
-    se_threshold: float = 0.36,
+    se_threshold: float = 0.55,
+    note_text: str = "",
 ) -> Dict:
-    item = next((x for x in IRT_ITEMS_20 if x["id"] == item_id), IRT_ITEMS_20[0])
-    y = max(0.0, min(1.0, response_0_to_4 / 4.0))
-    p = 1.0 / (1.0 + math.exp(-item["a"] * (theta - item["b"])))
-    info = fisher_information(theta, item["a"], item["b"])
+    item_by_id = {item["id"]: item for item in IRT_ITEMS_20}
+    if item_id not in item_by_id:
+        raise ValueError(f"Unknown IRT item: {item_id}")
+    if type(response_0_to_4) is not int or not 0 <= response_0_to_4 <= 4:
+        raise ValueError("IRT responses must be integers from 0 to 4")
+    if not math.isfinite(theta) or not math.isfinite(se) or se <= 0:
+        raise ValueError("IRT theta must be finite and standard error must be positive")
+    if not 1 <= min_items <= max_items <= len(IRT_ITEMS_20):
+        raise ValueError("IRT item limits must satisfy 1 <= min_items <= max_items <= bank size")
+    if step_count < 1 or step_count > max_items:
+        raise ValueError("IRT step_count must be within the configured item limits")
+    if step_count != len(asked_ids) + 1:
+        raise ValueError("IRT step_count must match the answered item count")
+    if not math.isfinite(se_threshold) or se_threshold <= 0:
+        raise ValueError("IRT standard-error threshold must be positive and finite")
+    if len(set(asked_ids)) != len(asked_ids) or any(asked_id not in item_by_id for asked_id in asked_ids):
+        raise ValueError("asked_ids must contain unique known item IDs")
+    if item_id in asked_ids:
+        raise ValueError("The current IRT item has already been answered")
+    if response_history is not None:
+        if len(response_history) != len(asked_ids):
+            raise ValueError("response_history must match the answered item count")
+        if any(type(response) is not int or not 0 <= response <= 4 for response in response_history):
+            raise ValueError("response_history values must be integers from 0 to 4")
 
-    delta = (item["a"] * (y - p)) / (info + 0.65)
-    new_theta = round(max(-2.5, min(2.5, theta + delta)), 3)
-    total_info = (1.0 / (se ** 2)) + info
-    new_se = round(max(0.20, 1.0 / math.sqrt(total_info)), 3)
+    item = item_by_id[item_id]
+    response_fraction = response_0_to_4 / 4.0
+    probability = _sigmoid(item["a"] * (theta - item["b"]))
+    information = fisher_information(theta, item["a"], item["b"])
+    prior_precision = 1.0 / (se ** 2)
+    score = item["a"] * (response_fraction - probability)
+    theta_delta = score / (prior_precision + information)
+    new_theta = round(max(-2.5, min(2.5, theta + theta_delta)), 3)
+    new_se = round(1.0 / math.sqrt(prior_precision + information), 3)
 
-    updated_asked = list(dict.fromkeys(asked_ids + [item_id]))
-    should_stop = False
-    stop_reason = "continue"
-
-    if step_count >= max_items or len(updated_asked) >= len(IRT_ITEMS_20):
+    updated_asked = asked_ids + [item_id]
+    if step_count >= max_items or len(updated_asked) >= max_items:
         should_stop = True
         stop_reason = "max_items_reached"
-    elif step_count >= min_items and (new_se <= se_threshold or abs(delta) < 0.045):
+    elif step_count >= min_items and new_se <= se_threshold:
         should_stop = True
         stop_reason = "precision_converged"
+    elif (
+        step_count >= min_items
+        and response_history is not None
+        and _has_stable_extreme_pattern(
+            item_by_id, asked_ids, response_history, item_id, response_0_to_4
+        )
+    ):
+        should_stop = True
+        stop_reason = "response_pattern_stable"
+    else:
+        should_stop = False
+        stop_reason = "continue"
 
-    next_item = None if should_stop else select_next_item(new_theta, updated_asked)
-    saved_pct = round(((20 - step_count) / 20.0) * 100)
+    next_item = None if should_stop else select_next_item(new_theta, updated_asked, note_text)
+    saved_pct = round(((max_items - step_count) / max_items) * 100)
 
     return {
         "theta": new_theta,

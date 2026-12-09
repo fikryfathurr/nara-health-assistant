@@ -27,6 +27,7 @@ from app.main import (
     upload_profile_avatar,
     update_profile,
     verify_email_otp,
+    _current_user,
 )
 from gotrue.errors import AuthApiError
 
@@ -45,6 +46,7 @@ class FakeQuery:
 
     def update(self, values):
         self.updated_values = values
+        self.return_representation = True
         return self
 
     def eq(self, column, value):
@@ -132,6 +134,19 @@ class FakeStorage:
 
 class PersistenceRouteTests(unittest.TestCase):
     profile = {"id": "user-1"}
+
+    def test_current_user_reports_missing_supabase_database_configuration(self):
+        with (
+            patch(
+                "app.main.get_database_client",
+                side_effect=RuntimeError("Supabase database is not configured"),
+            ),
+            self.assertRaises(HTTPException) as raised,
+        ):
+            _current_user("Bearer access-token")
+
+        self.assertEqual(raised.exception.status_code, 503)
+        self.assertIn("database is not configured", raised.exception.detail)
 
     def test_profile_update_returns_saved_profile(self):
         client = FakeClient()
@@ -574,6 +589,7 @@ class PersistenceRouteTests(unittest.TestCase):
 
     def test_account_deletion_requires_password_and_schedules_seven_days(self):
         client = FakeClient()
+        client.reject_update_select = True
         user = SimpleNamespace(id="user-1", email="user@example.com")
         verify_password = Mock(return_value=SimpleNamespace(user=user))
         auth_client = SimpleNamespace(auth=SimpleNamespace(sign_in_with_password=verify_password))
@@ -615,8 +631,27 @@ class PersistenceRouteTests(unittest.TestCase):
         self.assertEqual(raised.exception.status_code, 401)
         self.assertIsNone(client.profile["account_deletion_scheduled_for"])
 
+    def test_account_deletion_reports_missing_supabase_auth_configuration(self):
+        user = SimpleNamespace(id="user-1", email="user@example.com")
+
+        with (
+            patch(
+                "app.main.create_auth_client",
+                side_effect=RuntimeError("Supabase authentication is not configured"),
+            ),
+            self.assertRaises(HTTPException) as raised,
+        ):
+            delete_account(
+                AccountDeletionRequest(current_password="correct-password"),
+                (user, FakeClient().profile),
+            )
+
+        self.assertEqual(raised.exception.status_code, 503)
+        self.assertIn("authentication is not configured", raised.exception.detail)
+
     def test_account_deletion_can_be_cancelled_before_deadline(self):
         client = FakeClient()
+        client.reject_update_select = True
         client.profile["account_deletion_scheduled_for"] = (
             datetime.now(timezone.utc) + timedelta(days=1)
         ).isoformat()
@@ -627,6 +662,21 @@ class PersistenceRouteTests(unittest.TestCase):
         self.assertEqual(result, {"status": "cancelled"})
         self.assertIsNone(client.profile["account_deletion_requested_at"])
         self.assertIsNone(client.profile["account_deletion_scheduled_for"])
+
+    def test_account_deletion_cannot_be_cancelled_after_deadline(self):
+        client = FakeClient()
+        client.profile["account_deletion_scheduled_for"] = (
+            datetime.now(timezone.utc) - timedelta(seconds=1)
+        ).isoformat()
+
+        with (
+            patch("app.main.get_database_client", return_value=client),
+            self.assertRaises(HTTPException) as raised,
+        ):
+            cancel_account_deletion((None, client.profile))
+
+        self.assertEqual(raised.exception.status_code, 403)
+        self.assertIsNotNone(client.profile["account_deletion_scheduled_for"])
 
     def test_deletion_scheduler_removes_only_due_accounts_with_secret(self):
         due_accounts = [{"id": "due-user"}]

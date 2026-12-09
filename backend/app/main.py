@@ -42,7 +42,9 @@ class IrtStepRequest(BaseModel):
     step_count: int
     item_id: str
     response_0_to_4: int
-    asked_ids: List[str] = []
+    asked_ids: List[str] = Field(default_factory=list)
+    response_history: Optional[List[int]] = None
+    note_text: str = ""
 
 
 class PredictRequest(BaseModel):
@@ -199,12 +201,22 @@ def _current_user(authorization: str = Header(...)) -> tuple[Any, dict[str, Any]
         response = get_database_client().auth.get_user(access_token)
     except AuthApiError as exc:
         raise HTTPException(status_code=401, detail="Supabase session is invalid or expired") from exc
+    except RuntimeError as exc:
+        raise HTTPException(
+            status_code=503,
+            detail="Supabase database is not configured for authenticated account operations",
+        ) from exc
     except HTTPError as exc:
         raise HTTPException(status_code=502, detail="Could not verify Supabase session") from exc
     if not response.user:
         raise HTTPException(status_code=401, detail="Supabase session is invalid")
     try:
         profile = user_profile(response.user)
+    except RuntimeError as exc:
+        raise HTTPException(
+            status_code=503,
+            detail="Supabase database is not configured for account operations",
+        ) from exc
     except (APIError, HTTPError) as exc:
         raise HTTPException(status_code=502, detail="Could not load Supabase profile") from exc
     _ensure_account_not_past_deletion(profile)
@@ -753,6 +765,11 @@ def delete_account(
         raise HTTPException(status_code=401, detail="Password saat ini salah") from exc
     except HTTPError as exc:
         raise HTTPException(status_code=502, detail="Could not verify account password") from exc
+    except RuntimeError as exc:
+        raise HTTPException(
+            status_code=503,
+            detail="Supabase authentication is not configured for account deletion",
+        ) from exc
     if not auth_result.user or str(auth_result.user.id) != str(user.id):
         raise HTTPException(status_code=401, detail="Could not verify current account")
 
@@ -765,16 +782,21 @@ def delete_account(
 
     requested_at = datetime.now(timezone.utc)
     scheduled_for = requested_at + timedelta(days=7)
-    updated = _database_data(
-        get_database_client()
-        .table("profiles")
-        .update({
-            "account_deletion_requested_at": requested_at.isoformat(),
-            "account_deletion_scheduled_for": scheduled_for.isoformat(),
-        })
-        .eq("id", profile["id"])
-        .select("id, account_deletion_scheduled_for")
-    )
+    try:
+        updated = _database_data(
+            get_database_client()
+            .table("profiles")
+            .update({
+                "account_deletion_requested_at": requested_at.isoformat(),
+                "account_deletion_scheduled_for": scheduled_for.isoformat(),
+            })
+            .eq("id", profile["id"])
+        )
+    except RuntimeError as exc:
+        raise HTTPException(
+            status_code=503,
+            detail="Supabase database is not configured for account deletion",
+        ) from exc
     if not updated:
         raise HTTPException(status_code=502, detail="Could not schedule account deletion")
     return {
@@ -800,7 +822,6 @@ def cancel_account_deletion(
             "account_deletion_scheduled_for": None,
         })
         .eq("id", profile["id"])
-        .select("id")
     )
     if not updated:
         raise HTTPException(status_code=502, detail="Could not cancel account deletion")
@@ -952,20 +973,33 @@ def save_chat_messages(
 @app.post("/api/irt/start")
 def irt_start(req: IrtStartRequest):
     theta0 = compute_prior_theta(req.sleep_hours, req.focus_hours, req.micro_breaks, req.task_load, req.note_text)
-    first_item = select_next_item(theta0, [])
-    return {"theta": theta0, "se": 0.85, "step": 1, "max_items": 20, "item": first_item}
+    first_item = select_next_item(theta0, [], req.note_text)
+    return {
+        "theta": theta0,
+        "se": 0.85,
+        "step": 1,
+        "min_items": 5,
+        "max_items": 20,
+        "se_threshold": 0.55,
+        "item": first_item,
+    }
 
 
 @app.post("/api/irt/step")
 def irt_step(req: IrtStepRequest):
-    return update_theta_and_stop(
-        theta=req.theta,
-        se=req.se,
-        step_count=req.step_count,
-        item_id=req.item_id,
-        response_0_to_4=req.response_0_to_4,
-        asked_ids=req.asked_ids,
-    )
+    try:
+        return update_theta_and_stop(
+            theta=req.theta,
+            se=req.se,
+            step_count=req.step_count,
+            item_id=req.item_id,
+            response_0_to_4=req.response_0_to_4,
+            asked_ids=req.asked_ids,
+            response_history=req.response_history,
+            note_text=req.note_text,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
 
 
 @app.post("/api/predict")

@@ -7,6 +7,7 @@ export default defineConfig({
     react(),
     VitePWA({
       registerType: 'autoUpdate',
+      includeAssets: ['data/symptom-keyword-lexicon.json'],
       manifest: {
         name: 'NARA – Asisten Kesehatan Kognitif',
         short_name: 'NARA',

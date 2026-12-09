@@ -1,0 +1,314 @@
+{
+  "schema_version": 1,
+  "purpose": "contextual symptom-to-screening-item matching only",
+  "score_effect": "none",
+  "matching_method": "case-insensitive literal phrase matching with a nearby-negation check",
+  "negation_tokens": {
+    "id": ["tidak", "nggak", "enggak", "gak", "bukan", "belum", "tanpa", "jarang"],
+    "en": ["not", "never", "no", "don't", "doesn't", "didn't", "can't", "cannot", "rarely"]
+  },
+  "sources": [
+    {
+      "id": "nhanes_dpql",
+      "name": "CDC/NCHS NHANES 2021-2023 Depression Screener",
+      "url": "https://wwwn.cdc.gov/Nchs/Data/Nhanes/Public/2021/DataFiles/DPQ_L.htm",
+      "note": "Source for PHQ-9 item concepts and IDs only; it does not provide these Indonesian or English chat phrases."
+    },
+    {
+      "id": "nara_custom_items",
+      "name": "NARA custom adaptive question bank",
+      "note": "NARA item links are semantic references to existing question IDs, not validated clinical equivalences."
+    }
+  ],
+  "limitations": [
+    "Phrase lists are manually curated examples, not a validated clinical vocabulary or a training dataset.",
+    "A match is conversational context only and must not diagnose, determine risk, or change screening scores.",
+    "No match does not mean a symptom is absent; literal matching can miss paraphrases, slang, typos, and context.",
+    "Positive words such as 'senang' or 'joyful' alone are not evidence of anhedonia.",
+    "DPQ090 (self-harm thoughts) is not mapped because it requires a separate safety-response flow; DPQ100 is functional impact, not a symptom."
+  ],
+  "unmapped_phq9_item_ids": ["DPQ090", "DPQ100"],
+  "symptoms": [
+    {
+      "id": "anhedonia",
+      "label_id": "Penurunan minat atau kenikmatan",
+      "label_en": "Reduced interest or pleasure",
+      "domain": "depressive_affect",
+      "phq9_item_ids": ["DPQ010"],
+      "nara_item_ids": ["DA_03", "DA_06"],
+      "score_domains": ["depression"],
+      "phrases": {
+        "id": [
+          "kehilangan minat",
+          "tidak lagi tertarik pada hal yang biasanya disukai",
+          "tidak tertarik pada hal yang biasanya disukai",
+          "tidak menikmati hal yang biasanya disukai",
+          "susah menikmati kegiatan yang biasanya disukai",
+          "tidak bisa menikmati hal yang dulu disukai",
+          "tidak lagi menikmati hal yang biasanya disukai",
+          "hidup terasa hambar",
+          "semuanya terasa hambar",
+          "kegiatan terasa hambar",
+          "merasa hampa",
+          "tidak ada rasa senang",
+          "kehilangan rasa senang",
+          "susah merasakan kegembiraan",
+          "anhedonia"
+        ],
+        "en": [
+          "loss of interest",
+          "lost interest in things i usually enjoy",
+          "no longer interested in things i usually enjoy",
+          "can't enjoy things i used to enjoy",
+          "cannot enjoy things i used to enjoy",
+          "not enjoying activities i used to enjoy",
+          "nothing feels enjoyable",
+          "nothing feels fun anymore",
+          "no longer feel joy",
+          "feel empty",
+          "life feels empty",
+          "no sense of pleasure",
+          "difficulty feeling joy",
+          "anhedonia"
+        ]
+      }
+    },
+    {
+      "id": "low_mood",
+      "label_id": "Suasana hati sedih atau putus asa",
+      "label_en": "Low or hopeless mood",
+      "domain": "depressive_affect",
+      "phq9_item_ids": ["DPQ020"],
+      "nara_item_ids": ["DA_04", "DA_06"],
+      "score_domains": ["depression"],
+      "phrases": {
+        "id": [
+          "merasa sedih",
+          "merasa murung",
+          "merasa putus asa",
+          "merasa tidak ada harapan",
+          "suasana hati terasa berat",
+          "sedih hampir sepanjang hari"
+        ],
+        "en": [
+          "feeling down",
+          "feeling depressed",
+          "feeling hopeless",
+          "feel sad most of the day",
+          "my mood feels low"
+        ]
+      }
+    },
+    {
+      "id": "sleep_change",
+      "label_id": "Perubahan pola tidur",
+      "label_en": "Sleep change",
+      "domain": "sleep_and_recovery",
+      "phq9_item_ids": ["DPQ030"],
+      "nara_item_ids": ["DA_01", "EE_02", "EE_06"],
+      "score_domains": ["burnout", "depression", "cognitive"],
+      "phrases": {
+        "id": [
+          "sulit tidur",
+          "susah tidur",
+          "sulit mempertahankan tidur",
+          "sering terbangun malam",
+          "tidur terlalu banyak",
+          "tidak bisa tidur",
+          "insomnia"
+        ],
+        "en": [
+          "trouble falling asleep",
+          "difficulty staying asleep",
+          "waking up during the night",
+          "sleeping too much",
+          "can't sleep",
+          "cannot sleep",
+          "insomnia"
+        ]
+      }
+    },
+    {
+      "id": "low_energy",
+      "label_id": "Energi rendah atau mudah lelah",
+      "label_en": "Low energy or fatigue",
+      "domain": "energy",
+      "phq9_item_ids": ["DPQ040"],
+      "nara_item_ids": ["EE_01", "EE_02", "EE_04", "EE_07"],
+      "score_domains": ["burnout", "depression", "cognitive"],
+      "phrases": {
+        "id": [
+          "merasa lelah",
+          "merasa capek",
+          "kehabisan energi",
+          "energi terasa habis",
+          "tidak bertenaga",
+          "lelah sepanjang hari",
+          "mudah lelah"
+        ],
+        "en": [
+          "feeling tired",
+          "low energy",
+          "no energy",
+          "feeling fatigued",
+          "tired all day",
+          "easily exhausted"
+        ]
+      }
+    },
+    {
+      "id": "appetite_change",
+      "label_id": "Perubahan nafsu makan",
+      "label_en": "Appetite change",
+      "domain": "appetite",
+      "phq9_item_ids": ["DPQ050"],
+      "nara_item_ids": [],
+      "score_domains": ["depression"],
+      "phrases": {
+        "id": [
+          "nafsu makan menurun",
+          "nafsu makan meningkat",
+          "makan berlebihan",
+          "tidak nafsu makan",
+          "sulit makan"
+        ],
+        "en": [
+          "poor appetite",
+          "loss of appetite",
+          "increased appetite",
+          "eating too much",
+          "overeating"
+        ]
+      }
+    },
+    {
+      "id": "self_worth",
+      "label_id": "Rasa bersalah atau merasa tidak berharga",
+      "label_en": "Guilt or low self-worth",
+      "domain": "self_worth",
+      "phq9_item_ids": ["DPQ060"],
+      "nara_item_ids": ["DA_05"],
+      "score_domains": ["depression"],
+      "phrases": {
+        "id": [
+          "merasa tidak berharga",
+          "merasa gagal",
+          "menyalahkan diri sendiri",
+          "merasa menjadi beban",
+          "merasa mengecewakan semua orang"
+        ],
+        "en": [
+          "feeling worthless",
+          "feeling like a failure",
+          "blaming myself",
+          "feeling like a burden",
+          "feeling that i let everyone down"
+        ]
+      }
+    },
+    {
+      "id": "concentration",
+      "label_id": "Kesulitan konsentrasi",
+      "label_en": "Difficulty concentrating",
+      "domain": "cognitive",
+      "phq9_item_ids": ["DPQ070"],
+      "nara_item_ids": ["CF_01", "CF_04", "CF_07"],
+      "score_domains": ["cognitive"],
+      "phrases": {
+        "id": [
+          "sulit berkonsentrasi",
+          "susah fokus",
+          "sulit fokus",
+          "sulit mempertahankan perhatian",
+          "pikiran mudah teralihkan",
+          "susah mengambil keputusan"
+        ],
+        "en": [
+          "difficulty concentrating",
+          "trouble focusing",
+          "hard to focus",
+          "difficulty paying attention",
+          "mind keeps wandering",
+          "hard to make decisions"
+        ]
+      }
+    },
+    {
+      "id": "psychomotor_change",
+      "label_id": "Perubahan gerak atau kegelisahan",
+      "label_en": "Movement change or restlessness",
+      "domain": "psychomotor",
+      "phq9_item_ids": ["DPQ080"],
+      "nara_item_ids": [],
+      "score_domains": ["depression"],
+      "phrases": {
+        "id": [
+          "gerakan terasa lambat",
+          "bicara terasa lambat",
+          "sulit diam",
+          "gelisah sampai sulit duduk tenang",
+          "orang lain bilang saya bergerak lambat"
+        ],
+        "en": [
+          "moving or speaking very slowly",
+          "others say i am moving slowly",
+          "too restless to sit still",
+          "unable to sit still"
+        ]
+      }
+    },
+    {
+      "id": "stress_overload",
+      "label_id": "Stres atau tuntutan terasa berlebihan",
+      "label_en": "Stress or overwhelming demands",
+      "domain": "stress",
+      "phq9_item_ids": [],
+      "nara_item_ids": ["DA_02", "DA_04", "EE_04"],
+      "score_domains": ["burnout", "depression"],
+      "phrases": {
+        "id": [
+          "merasa kewalahan",
+          "tekanan terasa berlebihan",
+          "beban menumpuk",
+          "pikiran terasa penuh",
+          "stres berat",
+          "tidak sanggup menghadapi tuntutan"
+        ],
+        "en": [
+          "feeling overwhelmed",
+          "too much pressure",
+          "demands are piling up",
+          "mind feels overloaded",
+          "high stress",
+          "can't cope with all the demands"
+        ]
+      }
+    },
+    {
+      "id": "anxiety",
+      "label_id": "Kecemasan atau kegelisahan",
+      "label_en": "Anxiety or restlessness",
+      "domain": "anxiety",
+      "phq9_item_ids": [],
+      "nara_item_ids": ["DA_02"],
+      "score_domains": ["depression"],
+      "phrases": {
+        "id": [
+          "merasa cemas",
+          "merasa gelisah",
+          "sulit merasa rileks",
+          "terus menerus khawatir",
+          "pikiran terus overthinking"
+        ],
+        "en": [
+          "feeling anxious",
+          "feeling restless",
+          "can't relax",
+          "cannot relax",
+          "worrying all the time",
+          "overthinking everything"
+        ]
+      }
+    }
+  ]
+}

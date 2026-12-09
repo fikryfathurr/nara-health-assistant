@@ -1,8 +1,9 @@
+import os
 import unittest
 from types import SimpleNamespace
 from unittest.mock import patch
 
-from app.supabase_service import user_profile
+from app.supabase_service import create_auth_client, get_database_client, user_profile
 
 
 class FakeQuery:
@@ -41,6 +42,42 @@ class FakeClient:
 
 
 class UserProfileTests(unittest.TestCase):
+    def test_auth_client_accepts_legacy_anon_key_name(self):
+        client = object()
+
+        with (
+            patch.dict(
+                os.environ,
+                {"SUPABASE_URL": "https://example.supabase.co", "SUPABASE_ANON_KEY": "anon-key"},
+                clear=True,
+            ),
+            patch("app.supabase_service.create_client", return_value=client) as create_client,
+        ):
+            result = create_auth_client()
+
+        self.assertIs(result, client)
+        create_client.assert_called_once_with("https://example.supabase.co", "anon-key")
+
+    def test_database_client_accepts_legacy_service_role_key_name(self):
+        client = object()
+
+        with (
+            patch.dict(
+                os.environ,
+                {
+                    "SUPABASE_URL": "https://example.supabase.co",
+                    "SUPABASE_SERVICE_ROLE_KEY": "service-role-key",
+                },
+                clear=True,
+            ),
+            patch("app.supabase_service._database_client", None),
+            patch("app.supabase_service.create_client", return_value=client) as create_client,
+        ):
+            result = get_database_client()
+
+        self.assertIs(result, client)
+        create_client.assert_called_once_with("https://example.supabase.co", "service-role-key")
+
     def test_creates_profile_when_no_row_exists(self):
         client = FakeClient()
         auth_user = SimpleNamespace(
