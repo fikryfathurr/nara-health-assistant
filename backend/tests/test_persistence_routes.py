@@ -381,7 +381,6 @@ class PersistenceRouteTests(unittest.TestCase):
         request = RegisterRequest(
             email="user@example.com",
             password="password123",
-            username="test_user",
             full_name="Test User",
             nickname="Test",
             role_category="Student",
@@ -417,7 +416,6 @@ class PersistenceRouteTests(unittest.TestCase):
         request = RegisterRequest(
             email="user@example.com",
             password="password123",
-            username="test_user",
             full_name="Test User",
             nickname="Test",
             role_category="Student",
@@ -435,7 +433,7 @@ class PersistenceRouteTests(unittest.TestCase):
         attributes = admin.create_user.call_args.args[0]
         self.assertTrue(attributes["email_confirm"])
         self.assertEqual(attributes["email"], request.email)
-        self.assertEqual(attributes["user_metadata"]["username"], "test_user")
+        self.assertNotIn("username", attributes["user_metadata"])
         self.assertEqual(account["checkins"], [])
         auth.sign_in_with_password.assert_called_once_with({
             "email": request.email,

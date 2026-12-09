@@ -80,7 +80,12 @@ class LoginRequest(BaseModel):
 
 class RegisterRequest(AuthRequest):
     password: str = Field(min_length=8)
-    username: str = Field(min_length=3, max_length=30, pattern=r"^[A-Za-z0-9_]{3,30}$")
+    username: Optional[str] = Field(
+        default=None,
+        min_length=3,
+        max_length=30,
+        pattern=r"^[A-Za-z0-9_]{3,30}$",
+    )
     full_name: str
     nickname: str
     role_category: str
@@ -348,25 +353,28 @@ def username_availability(
 def register(req: RegisterRequest):
     try:
         database_client = get_database_client()
-        username = req.username.lower()
-        existing_usernames = _database_data(
-            database_client.table("profiles")
-            .select("id")
-            .eq("username", username)
-            .limit(1)
-        )
-        if existing_usernames:
-            raise HTTPException(status_code=409, detail="Username sudah digunakan. Pilih username lain.")
+        username = req.username.lower() if req.username else None
+        if username:
+            existing_usernames = _database_data(
+                database_client.table("profiles")
+                .select("id")
+                .eq("username", username)
+                .limit(1)
+            )
+            if existing_usernames:
+                raise HTTPException(status_code=409, detail="Username sudah digunakan. Pilih username lain.")
+        user_metadata = {
+            "full_name": req.full_name,
+            "nickname": req.nickname,
+            "role_category": req.role_category,
+        }
+        if username:
+            user_metadata["username"] = username
         created = database_client.auth.admin.create_user({
             "email": req.email,
             "password": req.password,
             "email_confirm": True,
-            "user_metadata": {
-                "full_name": req.full_name,
-                "nickname": req.nickname,
-                "username": username,
-                "role_category": req.role_category,
-            },
+            "user_metadata": user_metadata,
         })
     except AuthApiError as exc:
         message = (exc.message or "").strip()

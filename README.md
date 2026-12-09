@@ -11,6 +11,21 @@ NARA adalah aplikasi check-in dan skrining kesejahteraan kognitif. Hasilnya meru
 
 Skor dan kecocokan frasa gejala bukan diagnosis klinis. Kamus frasa digunakan sebagai konteks percakapan dan tidak mengubah skor skrining.
 
+## Screenshots
+
+<p align="center">
+  <img src="screenshoots/1.png" alt="Halaman perkenalan NARA" width="180">
+  <img src="screenshoots/2.png" alt="Halaman masuk dan daftar" width="180">
+  <img src="screenshoots/3.png" alt="Dashboard kesehatan kognitif" width="180">
+  <img src="screenshoots/4.png" alt="Faktor kontribusi skor" width="180">
+</p>
+<p align="center">
+  <img src="screenshoots/5.png" alt="Simulasi rekomendasi kebiasaan" width="180">
+  <img src="screenshoots/6.png" alt="Form check-in harian" width="180">
+  <img src="screenshoots/7.png" alt="Percakapan dengan NARA" width="180">
+  <img src="screenshoots/8.png" alt="Halaman pengaturan profil" width="180">
+</p>
+
 ## Menjalankan secara lokal
 
 Pastikan Python, Node.js, dan npm tersedia. Jalankan backend dan frontend di terminal terpisah.
@@ -51,6 +66,8 @@ Buka URL yang ditampilkan Vite (biasanya `http://localhost:5173`). Proxy `/api` 
 2. Jalankan `supabase/schema.sql` melalui Supabase Dashboard → **SQL Editor** untuk membuat atau memperbarui tabel dan kolom, termasuk jadwal penghapusan akun.
 3. Jika tabel profil lama belum memiliki kolom username, telepon, umur, atau kota, jalankan `supabase/profile-update-migration.sql`.
 4. Pastikan `http://127.0.0.1:8000/api/db/health` menunjukkan koneksi database berhasil.
+
+Pendaftaran tidak meminta username. Sistem membuat username awal otomatis; setelah masuk, pengguna dapat mengubahnya di halaman Profil. Login tetap menerima email atau username.
 
 Jika upload foto profil gagal, jalankan juga `supabase/profile-avatar-migration.sql` di SQL Editor. Bucket `profile-avatars` harus tetap privat; backend memakai `SUPABASE_SECRET_KEY` untuk upload dan URL bertanda tangan.
 
