@@ -52,6 +52,8 @@ Buka URL yang ditampilkan Vite (biasanya `http://localhost:5173`). Proxy `/api` 
 3. Jika tabel profil lama belum memiliki kolom username, telepon, umur, atau kota, jalankan `supabase/profile-update-migration.sql`.
 4. Pastikan `http://127.0.0.1:8000/api/db/health` menunjukkan koneksi database berhasil.
 
+Jika upload foto profil gagal, jalankan juga `supabase/profile-avatar-migration.sql` di SQL Editor. Bucket `profile-avatars` harus tetap privat; backend memakai `SUPABASE_SECRET_KEY` untuk upload dan URL bertanda tangan.
+
 Permintaan hapus akun meminta password saat ini dan menjadwalkan penghapusan setelah 7 hari. Pengguna dapat membatalkan jadwal sebelum tenggat. Untuk benar-benar menghapus akun yang sudah jatuh tempo secara otomatis, deploy backend dan atur GitHub Actions secrets berikut:
 
 - `BACKEND_API_URL`: URL dasar backend yang dapat diakses GitHub Actions, tanpa path endpoint.

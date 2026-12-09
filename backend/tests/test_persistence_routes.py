@@ -5,6 +5,7 @@ from types import SimpleNamespace
 from unittest.mock import Mock, patch
 
 from fastapi import HTTPException, Request
+from storage3.utils import StorageException
 
 from app.main import (
     ChatMessagesRequest,
@@ -119,12 +120,15 @@ class FakeClient:
 class FakeStorage:
     def __init__(self):
         self.uploaded = None
+        self.upload_error = None
 
     def from_(self, bucket_name):
         self.bucket_name = bucket_name
         return self
 
     def upload(self, path, image_data, options):
+        if self.upload_error:
+            raise self.upload_error
         self.uploaded = (path, image_data, options)
 
     def create_signed_url(self, path, expires_in):
@@ -260,6 +264,38 @@ class PersistenceRouteTests(unittest.TestCase):
         self.assertEqual(client.storage.uploaded[0], "user-1/avatar")
         self.assertEqual(client.profile["avatar_path"], "user-1/avatar")
         self.assertEqual(result["url"], "https://example.test/avatar")
+
+    def test_profile_avatar_upload_reports_supabase_storage_error(self):
+        client = FakeClient()
+        client.storage.upload_error = StorageException("Bucket not found")
+        image_data = b"\x89PNG\r\n\x1a\nprofile-image"
+        request_sent = False
+
+        async def receive():
+            nonlocal request_sent
+            if request_sent:
+                return {"type": "http.disconnect"}
+            request_sent = True
+            return {"type": "http.request", "body": image_data, "more_body": False}
+
+        request = Request({
+            "type": "http",
+            "method": "POST",
+            "path": "/api/profile/avatar",
+            "headers": [
+                (b"content-type", b"image/png"),
+                (b"content-length", str(len(image_data)).encode()),
+            ],
+        }, receive)
+
+        with (
+            patch("app.main.get_database_client", return_value=client),
+            self.assertRaises(HTTPException) as raised,
+        ):
+            asyncio.run(upload_profile_avatar(request, (None, client.profile)))
+
+        self.assertEqual(raised.exception.status_code, 502)
+        self.assertIn("Bucket not found", raised.exception.detail)
 
     def test_profile_update_preserves_optional_fields_when_omitted(self):
         client = FakeClient()

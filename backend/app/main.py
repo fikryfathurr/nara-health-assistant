@@ -577,8 +577,13 @@ async def upload_profile_avatar(
                 "upsert": "true",
             },
         )
-    except (StorageException, HTTPError) as exc:
-        raise HTTPException(status_code=502, detail="Could not upload profile photo to Supabase Storage") from exc
+    except StorageException as exc:
+        raise HTTPException(
+            status_code=502,
+            detail=f"Supabase Storage upload failed: {exc}",
+        ) from exc
+    except HTTPError as exc:
+        raise HTTPException(status_code=502, detail="Could not reach Supabase Storage") from exc
 
     _database_data(
         get_database_client()
